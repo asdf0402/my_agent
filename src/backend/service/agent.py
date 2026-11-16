@@ -1,6 +1,7 @@
 from langgraph.graph import StateGraph, END, START, MessagesState
 from langchain_openai import ChatOpenAI
 from langgraph.checkpoint.memory import InMemorySaver
+from langgraph.store.memory import InMemoryStore
 from langchain_core.runnables import RunnableConfig
 from langchain_core.messages import SystemMessage, HumanMessage
 from langchain_tavily import TavilySearch
@@ -76,13 +77,19 @@ builder.add_node("node_planning", node_planning)
 builder.add_edge(START, "node_router")
 builder.add_conditional_edges("node_router", router, {"simple": "node_single_agent", "complex": "node_planning"})
 builder.add_edge("node_single_agent", END)
-builder.add_edge("node_plannig")
+builder.add_edge("node_planning", END)
 
+#short time memory
 checkpointer = InMemorySaver()
 graph = builder.compile(checkpointer=checkpointer)
 
+#long time memory
+store = InMemoryStore()
 
-#user conversation
-temp_config = {"configurable": {"thread_id": "temp"}}
 
-graph.invoke()
+def ai(user_id, thread_id, user_question):
+    config = {"configurable": {"thread_id": f"{thread_id}"}}
+
+    end_state = graph.invoke({"messages": f"{user_question}"}, config=config)
+
+    return end_state["answer"]
