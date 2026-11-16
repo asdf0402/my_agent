@@ -1,0 +1,45 @@
+* {
+    margin: 0;
+    padding: 0;
+}
+
+
+nav #header {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 0px 0px 30px 0px;
+}
+
+nav {
+    display: flex;
+    flex-direction: column;
+    width: 200px;
+    height: 100vh;
+    border: 2px solid #ddd;
+    gap: 8px;
+    padding: 16px;
+    box-sizing: border-box;
+}
+
+#configuration {
+    margin-top: auto;
+}
+
+.project-list {
+    list-style-type: circle;
+}
+
+.project-name {
+    list-style-type: disc;
+}
+
+body {
+    margin: 0;
+    display: grid;
+    grid-template-columns: 200px minmax(0, 1fr);
+    min-height: 100vh;
+}
