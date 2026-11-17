@@ -28,7 +28,7 @@ project_form.addEventListener("submit",(e) => {
 
     const project_name = project_form.projectName.value
     const project_description = project_form.projectDescription.value
-    const project_id = crypto.randomUUID()
+    // const project_id = crypto.randomUUID() api로 받기!
 
     // api호출 코드
 
