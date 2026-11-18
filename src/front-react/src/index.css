@@ -1,0 +1,12 @@
+* {
+    margin: 0;
+    padding: 0;
+}
+
+/* 전체 화면 배치 */
+body { /* 왼쪽 사이드바, 오른쪽 본문 */
+    margin: 0;
+    display: grid;
+    grid-template-columns: 200px minmax(0, 1fr);
+    min-height: 100vh;
+}
