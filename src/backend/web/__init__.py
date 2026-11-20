@@ -1,5 +1,5 @@
 from fastapi import APIRouter
-from .agent import router as agent_router
+from .chat import router as agent_router
 
 router = APIRouter()
 

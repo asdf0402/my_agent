@@ -25,7 +25,7 @@ nav #header { /* 제목과 버튼을 양쪽 끝에 배치 */
 }
 
 /* 사이드바 토글 */
-body.sidebar-collapsed { /* 접었을 때 왼쪽 열을 좁힘 */
+body.sidebar-collapsed #root { /* 접었을 때 왼쪽 열을 좁힘 */
     grid-template-columns: 56px minmax(0, 1fr);
 }
 
