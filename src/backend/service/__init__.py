@@ -1,2 +1,1 @@
-from . import agent
-from .agent import ai
+from .chat import make_chat

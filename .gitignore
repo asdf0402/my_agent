@@ -8,6 +8,11 @@
 __pycache__/
 *.py[cod]
 
+# SQLite DB 파일
+*.db
+*.db-wal
+*.db-shm
+
 # 도구 캐시
 .pytest_cache/
 .mypy_cache/
