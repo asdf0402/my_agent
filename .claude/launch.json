@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "front-react",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev", "--prefix", "src/front-react", "--", "--port", "5173", "--strictPort"],
+      "port": 5173
+    }
+  ]
+}

@@ -32,7 +32,8 @@ CREATE INDEX IF NOT EXISTS idx_chats_user_project ON chats (user_id, project_id,
 CREATE TABLE IF NOT EXISTS messages (
     id          INTEGER PRIMARY KEY AUTOINCREMENT,
     chat_id     TEXT NOT NULL REFERENCES chats(id) ON DELETE CASCADE,
-    role        TEXT NOT NULL CHECK (role IN ('user', 'assistant')),
+    user_id     TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,  -- chats.user_id와 같은 값 (본인 확인용)
+    role       TEXT NOT NULL CHECK (role IN ('user', 'assistant')),
     content     TEXT NOT NULL,
     created_at  TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );

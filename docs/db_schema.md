@@ -14,6 +14,7 @@ erDiagram
     users ||--o{ chats : owns
     projects |o--o{ chats : contains
     chats ||--o{ messages : has
+    users ||--o{ messages : writes
 
     users {
         id text PK
@@ -42,6 +43,7 @@ erDiagram
     messages {
         id integer PK
         chat_id text FK
+        user_id text FK
         role text
         content text
         created_at timestamp
@@ -89,6 +91,7 @@ erDiagram
 | ---------- | --------- | ------------------------------------------- | ------------------- |
 | id         | INTEGER   | PK, AUTOINCREMENT                           | 대화 안의 순서로도 사용       |
 | chat_id    | TEXT      | NOT NULL, FK → chats.id, ON DELETE CASCADE  |                     |
+| user_id    | TEXT      | NOT NULL, FK → users.id, ON DELETE CASCADE  | `chats.user_id`와 같은 값. 메시지 조회 시 본인 확인을 쿼리 하나로 하기 위해 중복 저장(비정규화) |
 | role       | TEXT      | NOT NULL, `'user'` 또는 `'assistant'`         |                     |
 | content    | TEXT      | NOT NULL                                    |                     |
 | created_at | TIMESTAMP | NOT NULL, DEFAULT now                       |                     |
@@ -130,6 +133,7 @@ CREATE INDEX idx_chats_user_project ON chats (user_id, project_id, updated_at DE
 CREATE TABLE messages (
     id          INTEGER PRIMARY KEY AUTOINCREMENT,
     chat_id     TEXT NOT NULL REFERENCES chats(id) ON DELETE CASCADE,
+    user_id     TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     role        TEXT NOT NULL CHECK (role IN ('user', 'assistant')),
     content     TEXT NOT NULL,
     created_at  TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
@@ -143,7 +147,7 @@ CREATE INDEX idx_messages_chat ON messages (chat_id, id);
 | -------------------------------------------- | ---------------------------------------- |
 | POST /chats                                  | chats INSERT, messages INSERT (user, assistant) |
 | GET /chats                                   | chats (`user_id = ?` AND `project_id IS NULL`) |
-| GET /chat/{chat_id}                          | chats + messages                         |
+| GET /chat/{chat_id}                          | messages (`chat_id = ?` AND `user_id = ?`) |
 | POST /chat/{chat_id}/message                 | messages INSERT, chats.updated_at 갱신       |
 | DELETE /chat/{chat_id}                       | chats DELETE (messages CASCADE) + checkpointer `delete_thread` |
 | GET /projects                                | projects (`user_id = ?`)                 |
