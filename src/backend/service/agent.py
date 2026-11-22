@@ -85,11 +85,3 @@ graph = builder.compile(checkpointer=checkpointer)
 
 #long time memory
 store = InMemoryStore()
-
-
-def ai(user_id, thread_id, user_question):
-    config = {"configurable": {"thread_id": f"{thread_id}"}}
-
-    end_state = graph.invoke({"messages": f"{user_question}"}, config=config)
-
-    return end_state["answer"]
