@@ -1,11 +1,60 @@
+/* 디자인 토큰 */
+:root {
+    --bg: #F6FDFF;            /* 바탕 */
+    --surface: #FFFFFF;       /* 카드, 입력창 */
+    --surface-2: #E9FAFE;     /* 사이드바 */
+    --border: #C8EEF6;        /* 테두리 */
+    --divider: #A9DCE8;       /* 구분선 */
+    --input-border: #BDE6EF;  /* 폼 입력칸 테두리 */
+    --header-border: #DDF5FA; /* 대화 제목줄 아래선 */
+    --hover: #DAF7FC;         /* 마우스 올림 */
+    --selected: #C9F3FB;      /* 선택된 목록 */
+    --bubble: #D9F8FF;        /* 내 메시지 */
+    --text: #16323A;          /* 글자 */
+    --text-muted: #4F6D75;    /* 보조 글자 */
+    --accent: #B2F4FF;        /* 포인트 */
+    --on-accent: #0E3D48;     /* 포인트 위 글자 */
+    --focus: #1D8FA3;         /* 키보드 포커스 */
+
+    --font-sans: 'Noto Sans KR', system-ui, sans-serif;
+    --font-serif: 'Gowun Batang', serif;
+}
+
 * {
     margin: 0;
     padding: 0;
+    box-sizing: border-box;
 }
 
-/* 전체 화면 배치 */
-#root { /* 왼쪽 사이드바, 오른쪽 본문 */
-    display: grid;
-    grid-template-columns: 200px minmax(0, 1fr);
+body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+}
+
+button,
+input,
+textarea {
+    font: inherit;
+    color: inherit;
+}
+
+:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+}
+
+.sr-only { /* 화면에는 숨기고 스크린리더만 읽음 */
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+/* 전체 화면 배치: 왼쪽 사이드바, 오른쪽 본문 */
+#root {
+    display: flex;
     min-height: 100vh;
 }
