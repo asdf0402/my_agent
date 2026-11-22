@@ -9,20 +9,21 @@
 
 ```mermaid
 erDiagram
+    direction LR
     users ||--o{ projects : owns
     users ||--o{ chats : owns
     projects |o--o{ chats : contains
     chats ||--o{ messages : has
 
     users {
-        id text PK "UUID"
+        id text PK
         email text UK
         password_hash text
         name text
         created_at timestamp
     }
     projects {
-        id text PK "UUID"
+        id text PK
         user_id text FK
         name text
         description text
@@ -31,9 +32,9 @@ erDiagram
         updated_at timestamp
     }
     chats {
-        id text PK "UUID, LangGraph thread_id"
+        id text PK
         user_id text FK
-        project_id text FK "NULL이면 일반 대화"
+        project_id text FK
         title text
         created_at timestamp
         updated_at timestamp
@@ -41,7 +42,7 @@ erDiagram
     messages {
         id integer PK
         chat_id text FK
-        role text "user | assistant"
+        role text
         content text
         created_at timestamp
     }
