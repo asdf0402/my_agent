@@ -1,5 +1,8 @@
-from fastapi import APIRouter
+import sqlite3
+
+from fastapi import APIRouter, Depends
 import service as srv
+from data.sqlite.db import get_db
 
 from .model import user_message
 
@@ -7,9 +10,9 @@ router = APIRouter()
 
 user_id = "me"
 
-@router.post("chats") 
-def make_chat(user_message: user_message):
-    return srv.make_chat(user_id, user_message)
+@router.post("/chats")
+def make_chat(user_message: user_message, db: sqlite3.Connection = Depends(get_db)):
+    return srv.make_chat(db, user_id, user_message)
 
 @router.get("/chats")
 def get_chat_list():

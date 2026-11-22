@@ -16,10 +16,12 @@ gpt_luna = ChatOpenAI(model="gpt-6-luna")
 
 #define state
 class MyState(MessagesState):
+    title: str
     user_question: str
     simple: str
     plan: str
     next_agent: str
+    next_agent_task: str
     answer: str
 
 #node_router

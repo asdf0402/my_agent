@@ -37,3 +37,6 @@ CREATE TABLE IF NOT EXISTS messages (
     created_at  TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 CREATE INDEX IF NOT EXISTS idx_messages_chat ON messages (chat_id, id);
+
+-- 로컬 단일 사용자용 기본 계정 (이미 있으면 건너뜀). 로그인 구현 시 삭제
+INSERT OR IGNORE INTO users (id, email, name) VALUES ('me', 'me@example.com', 'me');
