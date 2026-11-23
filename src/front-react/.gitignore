@@ -12,6 +12,9 @@ dist
 dist-ssr
 *.local
 
+# Vite 캐시 (dev 서버가 자동 생성)
+.vite
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
