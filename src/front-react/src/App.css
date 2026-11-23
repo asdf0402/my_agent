@@ -320,7 +320,7 @@ main {
     border: 1px solid var(--border);
     border-radius: 22px;
     background: var(--surface);
-    box-shadow: 0 6px 24px rgba(20, 120, 140, 0.08);
+    box-shadow: var(--shadow-composer);
 }
 
 .composer:focus-within {
@@ -436,11 +436,11 @@ main {
     border-radius: 22px;
     background: var(--surface);
     color: var(--text);
-    box-shadow: 0 24px 64px rgba(10, 60, 75, 0.22);
+    box-shadow: var(--shadow-dialog);
 }
 
 .project-dialog::backdrop { /* 창 뒤 배경을 어둡게 */
-    background: rgba(10, 40, 50, 0.38);
+    background: var(--backdrop);
 }
 
 .dialog-head {
@@ -523,7 +523,7 @@ main {
         position: fixed;
         left: 0;
         z-index: 10;
-        box-shadow: 0 0 32px rgba(10, 60, 75, 0.2);
+        box-shadow: var(--shadow-drawer);
     }
 
     .chat-header {

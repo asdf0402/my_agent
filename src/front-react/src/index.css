@@ -15,9 +15,61 @@
     --accent: #B2F4FF;        /* 포인트 */
     --on-accent: #0E3D48;     /* 포인트 위 글자 */
     --focus: #1D8FA3;         /* 키보드 포커스 */
+    --backdrop: rgba(10, 40, 50, 0.38);                  /* 다이얼로그 뒤 막 */
+
+    --shadow-composer: 0 6px 24px rgba(20, 120, 140, 0.08); /* 입력창 */
+    --shadow-dialog: 0 24px 64px rgba(10, 60, 75, 0.22);    /* 다이얼로그 */
+    --shadow-drawer: 0 0 32px rgba(10, 60, 75, 0.2);        /* 좁은 화면 사이드바 */
 
     --font-sans: 'Noto Sans KR', system-ui, sans-serif;
     --font-serif: 'Gowun Batang', serif;
+
+    color-scheme: light;
+}
+
+/* 다크 테마: OS 설정을 따르고, <html data-theme="light|dark">로 직접 고를 수도 있다 */
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+        --bg: #0F1D22;
+        --surface: #16282E;
+        --surface-2: #122329;
+        --border: #2E4D56;
+        --divider: #3A6470;
+        --input-border: #35575F;
+        --header-border: #1F363D;
+        --hover: #1D3940;
+        --selected: #234E58;
+        --bubble: #1C4550;
+        --text: #E3F6FA;
+        --text-muted: #9DBCC4;
+        --focus: #4FC3D6;
+        --backdrop: rgba(0, 8, 12, 0.6);
+        --shadow-composer: 0 6px 24px rgba(0, 0, 0, 0.32);
+        --shadow-dialog: 0 24px 64px rgba(0, 0, 0, 0.5);
+        --shadow-drawer: 0 0 32px rgba(0, 0, 0, 0.45);
+        color-scheme: dark;
+    }
+}
+
+:root[data-theme="dark"] {
+    --bg: #0F1D22;
+    --surface: #16282E;
+    --surface-2: #122329;
+    --border: #2E4D56;
+    --divider: #3A6470;
+    --input-border: #35575F;
+    --header-border: #1F363D;
+    --hover: #1D3940;
+    --selected: #234E58;
+    --bubble: #1C4550;
+    --text: #E3F6FA;
+    --text-muted: #9DBCC4;
+    --focus: #4FC3D6;
+    --backdrop: rgba(0, 8, 12, 0.6);
+    --shadow-composer: 0 6px 24px rgba(0, 0, 0, 0.32);
+    --shadow-dialog: 0 24px 64px rgba(0, 0, 0, 0.5);
+    --shadow-drawer: 0 0 32px rgba(0, 0, 0, 0.45);
+    color-scheme: dark;
 }
 
 * {
