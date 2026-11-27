@@ -5,7 +5,9 @@ from langgraph.store.memory import InMemoryStore
 from langchain_core.runnables import RunnableConfig
 from langchain_core.messages import SystemMessage, HumanMessage
 from langchain_tavily import TavilySearch
+
 from dotenv import load_dotenv
+import json
 
 #환경변수 로드
 load_dotenv()
@@ -28,25 +30,51 @@ class MyState(MessagesState):
 #node_router
 def node_router(state: MyState):
     user_question = state["messages"][-1].content
+    title = state.get("title", "")
+    if title == "":
+        system_message = """
+            # 지침
+            - 질문 주제를 판단해서 채팅 제목을 지어줘. 
+            - 질문의 수준을 파악해서 간단한지 아닌지 판단해줘.출력 혀식은 simple, normal, complex 셋 중 하나로만 해줘. 
 
-    system_message = """
-    # 지침
-    - 질문의 수준을 파악해서 간단한지 아닌지 판단해줘.
-    - 출력 형식은 "simple", "complex" 두 단어 중 하나로 해줘.
-    """
+            # 출력 형식
+            JSON으로 해줘. 예시) {"title": "~~~", "next_agent": "simple"}
+            """
 
-    human_message = f"user question: {user_question}"
+        human_message = f"user question: {user_question}"
 
-    ai_message = gpt_luna.invoke([SystemMessage(system_message), HumanMessage(human_message)])
+        ai_message = gpt_luna.invoke([SystemMessage(system_message), HumanMessage(human_message)])
 
-    if "simple" in ai_message.content:
-        next_agent = "simple"
-    elif "complex" in ai_message.content:
-        next_agent = "complex"
+        result = json.loads(ai_message.content)
+
+        if "simple" in result["next_agent"]:
+            next_agent = "simple"
+        elif "normal" in result["next_agent"]:
+            next_agent = "normal"
+        elif "complex" in result["next_agent"]:
+            next_agent = "complex"
+        else:
+            raise ValueError("routing error")
+        
+        return {"title": result["title"], "messages": ai_message, "user_question": user_question, "next_agent": next_agent}
     else:
-        raise ValueError("routing error")
-    
-    return {"messages": ai_message, "user_question": user_question, "next_agent": next_agent}
+        system_message = """
+            #지침
+            - 질문의 수준을 파악해서 간단한지 아닌지 판단해줘.출력 혀식은 simple, normal, complex 셋 중 하나로만 해줘. 
+            """
+        human_message = f"user question: {user_question}"
+
+        ai_message = gpt_luna.invoke([SystemMessage(system_message), HumanMessage(human_message)])
+
+        if "simple" in ai_message.content:
+            next_agent = "simple"
+        elif "normal" in ai_message.content:
+            next_agent = "normal"
+        elif "complex" in ai_message.content:
+            next_agent = "complex"
+        else:
+            raise ValueError("routing error")
+        return {"messages": ai_message, "user_question": user_question, "next_agent": next_agent}
 
 
 #routing fucntion

@@ -48,7 +48,7 @@ def make_project_chats(db, user_id, project_id, user_message):
         {"messages": text, "project_form": project},  # MyState.project_form (dict)
         config=config,
     )
-    title = end_state.get("title") or text[:30]  # 제목 노드가 생기기 전까지 임시
+    title = end_state.get["title"] 
     ai_message = end_state["answer"]
 
     # data.make_chat이 project_id를 받으므로 그대로 재사용
