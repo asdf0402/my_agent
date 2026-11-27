@@ -135,7 +135,7 @@
 | ------------- | ------ | --------------------------------------- |
 | 프로젝트 조회       | GET    | /projects                               |
 | 프로젝트 생성       | POST   | /project                                |
-| 특정 프로젝트 대화 조회 | GET    | /project/{project_id}                   |
+| 프로젝트 메시지 조회   | GET    | /project/{project_id}                   |
 | 프로젝트에서 대화 생성  | POST   | /project/{project_id}/chat              |
 | 프로젝트에서 대화     | POST   | /project/{project_id}/{chat_id}/message |
 | 프로젝트 삭제       | DELETE | /project/{project_id}                   |
@@ -182,42 +182,47 @@
   "project_id": "b1c2d3e4-f5a6-4b7c-8d9e-0f1a2b3c4d5e",
   "project_name": "졸업 프로젝트",
   "project_description": "LangGraph 기반 에이전트 만들기",
-  "project_guideline": "답변은 한국어로, 코드 예시는 Python으로 해줘.",
-  "created_at": "2026-11-22 09:30:00"
+  "project_guideline": "답변은 한국어로, 코드 예시는 Python으로 해줘."
 }
 ```
 
-### 특정 프로젝트 대화 조회
+- `project_id`는 서버가 만든다. 요청에는 넣지 않는다.
+
+### 프로젝트 메시지 조회
 
 `GET /project/{project_id}`
 
-프로젝트 정보와 그 안의 대화 목록을 최근 대화 순으로 돌려준다.
+프로젝트 안의 모든 대화의 메시지를 한 배열로 돌려준다. 대화별(`chat_id`)로 묶고, 대화 안에서는 오래된 순으로 정렬한다.
 
 **Response** `200 OK`
 
 ```json
-{
-  "project_id": "b1c2d3e4-f5a6-4b7c-8d9e-0f1a2b3c4d5e",
-  "project_name": "졸업 프로젝트",
-  "project_description": "LangGraph 기반 에이전트 만들기",
-  "project_guideline": "답변은 한국어로, 코드 예시는 Python으로 해줘.",
-  "chats": [
-    {
-      "chat_id": "7c6d5e4f-3a2b-4c1d-9e8f-7a6b5c4d3e2f",
-      "title": "노드 구조 설계",
-      "updated_at": "2026-11-22 11:00:12"
-    }
-  ]
-}
+[
+  {
+    "chat_id": "7c6d5e4f-3a2b-4c1d-9e8f-7a6b5c4d3e2f",
+    "id": 1,
+    "role": "user",
+    "content": "노드를 어떻게 나누면 좋을까?",
+    "created_at": "2026-11-22 11:00:00"
+  },
+  {
+    "chat_id": "7c6d5e4f-3a2b-4c1d-9e8f-7a6b5c4d3e2f",
+    "id": 2,
+    "role": "assistant",
+    "content": "라우터, 단일 에이전트, 플래너로 나누는 걸 추천해요.",
+    "created_at": "2026-11-22 11:00:03"
+  }
+]
 ```
 
-- 대화의 메시지는 `GET /chat/{chat_id}`로 조회한다.
+- 대화가 없는 프로젝트면 빈 배열 `[]`을 돌려준다.
+- 없는 프로젝트이거나 본인 프로젝트가 아니면 `404 Not Found`를 돌려준다.
 
 ### 프로젝트에서 대화 생성
 
 `POST /project/{project_id}/chat`
 
-프로젝트 안에 새 대화를 만들고 AI 답변을 받는다.
+프로젝트 안에 새 대화를 만들고 AI 답변을 받는다. 프로젝트 정보(가이드라인 포함)를 에이전트에 함께 전달한다.
 
 **Request**
 
@@ -237,6 +242,9 @@
   "answer": "라우터, 단일 에이전트, 플래너로 나누는 걸 추천해요."
 }
 ```
+
+- `title`은 에이전트가 첫 질문을 보고 지은 제목이다.
+- 없는 프로젝트이거나 본인 프로젝트가 아니면 `404 Not Found`를 돌려준다.
 
 ### 프로젝트에서 대화
 
@@ -261,6 +269,8 @@
 }
 ```
 
+- 대화가 이 프로젝트에 속하지 않거나 본인 것이 아니면 `404 Not Found`를 돌려준다.
+
 ### 프로젝트 삭제
 
 `DELETE /project/{project_id}`
@@ -268,3 +278,5 @@
 프로젝트와 그 안의 대화, 메시지를 모두 삭제한다.
 
 **Response** `204 No Content` (본문 없음)
+
+- 없는 프로젝트이거나 본인 프로젝트가 아니면 `404 Not Found`를 돌려준다.

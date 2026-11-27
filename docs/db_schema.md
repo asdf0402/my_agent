@@ -152,9 +152,9 @@ CREATE INDEX idx_messages_chat ON messages (chat_id, id);
 | DELETE /chat/{chat_id}                       | chats DELETE (messages CASCADE) + checkpointer `delete_thread` |
 | GET /projects                                | projects (`user_id = ?`)                 |
 | POST /project                                | projects INSERT                          |
-| GET /project/{project_id}                    | projects + chats (`project_id = ?`)      |
-| POST /project/{project_id}/chat              | chats INSERT (project_id 지정), messages INSERT |
-| POST /project/{project_id}/{chat_id}/message | messages INSERT, chats.updated_at 갱신       |
+| GET /project/{project_id}                    | projects (존재 확인) + messages (`chat_id IN (chats WHERE project_id = ?)`) |
+| POST /project/{project_id}/chat              | projects (가이드라인 조회), chats INSERT (project_id 지정), messages INSERT |
+| POST /project/{project_id}/{chat_id}/message | projects + chats (소속 확인), messages INSERT, chats.updated_at 갱신 |
 | DELETE /project/{project_id}                 | projects DELETE (chats, messages CASCADE) + 각 chat의 checkpointer `delete_thread` |
 
 ## 참고
