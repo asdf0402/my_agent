@@ -18,6 +18,7 @@ gpt_luna = ChatOpenAI(model="gpt-6-luna")
 class MyState(MessagesState):
     title: str
     user_question: str
+    project_form: dict
     simple: str
     plan: str
     next_agent: str
@@ -55,8 +56,13 @@ def router(state: MyState):
 #single agnet
 def node_single_agent(state: MyState):
     user_question = state["user_question"]
-
-    system_message = ""
+    project_form = state.get("project_form", {})
+    
+    system_message = f"""
+    # 역할
+    너는 간단한 질문에 대한 대답을 하는 에이전트야. 길게 생각할 필요 없어.
+    프로젝트에 대한 설명(없으면 무시): {project_form}
+    """
 
     human_message = f"{user_question}"
 
