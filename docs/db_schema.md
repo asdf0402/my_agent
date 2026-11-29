@@ -150,7 +150,7 @@ CREATE INDEX idx_messages_chat ON messages (chat_id, id);
 | GET /chat/{chat_id}                          | messages (`chat_id = ?` AND `user_id = ?`) |
 | POST /chat/{chat_id}/message                 | messages INSERT, chats.updated_at 갱신       |
 | DELETE /chat/{chat_id}                       | chats DELETE (messages CASCADE) + checkpointer `delete_thread` |
-| GET /projects                                | projects (`user_id = ?`)                 |
+| GET /projects                                | projects (`user_id = ?`) LEFT JOIN chats (`project_id`) |
 | POST /project                                | projects INSERT                          |
 | GET /project/{project_id}                    | projects (존재 확인) + messages (`chat_id IN (chats WHERE project_id = ?)`) |
 | POST /project/{project_id}/chat              | projects (가이드라인 조회), chats INSERT (project_id 지정), messages INSERT |

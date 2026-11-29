@@ -1,5 +1,30 @@
 # API 명세서
 
+## 엔드포인트 요약
+
+### 대화
+
+| 기능       | Method | Endpoint                |
+| -------- | ------ | ----------------------- |
+| 대화 생성    | POST   | /chats                  |
+| 대화 목록 조회 | GET    | /chats                  |
+| 특정 대화 조회 | GET    | /chat/{chat_id}         |
+| 메시지 전송   | POST   | /chat/{chat_id}/message |
+| 대화 삭제    | DELETE | /chat/{chat_id}         |
+
+### 프로젝트
+
+| 기능            | Method | Endpoint                                |
+| ------------- | ------ | --------------------------------------- |
+| 프로젝트 조회       | GET    | /projects                               |
+| 프로젝트 생성       | POST   | /project                                |
+| 프로젝트 메시지 조회   | GET    | /project/{project_id}                   |
+| 프로젝트에서 대화 생성  | POST   | /project/{project_id}/chat              |
+| 프로젝트에서 대화     | POST   | /project/{project_id}/{chat_id}/message |
+| 프로젝트 삭제       | DELETE | /project/{project_id}                   |
+
+## 에러 응답
+
 | 상태 코드                       | 상황                             |
 | --------------------------- | ------------------------------ |
 | `404 Not Found`             | 없는 대화·프로젝트이거나 본인 것이 아님         |
@@ -11,14 +36,6 @@
 ```
 
 ## 대화
-
-| 기능       | Method | Endpoint                |
-| -------- | ------ | ----------------------- |
-| 대화 생성    | POST   | /chats                  |
-| 대화 목록 조회 | GET    | /chats                  |
-| 특정 대화 조회 | GET    | /chat/{chat_id}         |
-| 메시지 전송   | POST   | /chat/{chat_id}/message |
-| 대화 삭제    | DELETE | /chat/{chat_id}         |
 
 ### 대화 생성
 
@@ -131,20 +148,11 @@
 
 ## 프로젝트
 
-| 기능            | Method | Endpoint                                |
-| ------------- | ------ | --------------------------------------- |
-| 프로젝트 조회       | GET    | /projects                               |
-| 프로젝트 생성       | POST   | /project                                |
-| 프로젝트 메시지 조회   | GET    | /project/{project_id}                   |
-| 프로젝트에서 대화 생성  | POST   | /project/{project_id}/chat              |
-| 프로젝트에서 대화     | POST   | /project/{project_id}/{chat_id}/message |
-| 프로젝트 삭제       | DELETE | /project/{project_id}                   |
-
 ### 프로젝트 조회
 
 `GET /projects`
 
-프로젝트 목록을 최근 수정 순으로 돌려준다.
+프로젝트 목록을 최근 수정 순으로 돌려준다. 각 프로젝트에 속한 대화 목록(`chats`)을 최근 대화 순으로 함께 담는다.
 
 **Response** `200 OK`
 
@@ -154,10 +162,26 @@
     "project_id": "b1c2d3e4-f5a6-4b7c-8d9e-0f1a2b3c4d5e",
     "project_name": "졸업 프로젝트",
     "project_description": "LangGraph 기반 에이전트 만들기",
-    "updated_at": "2026-11-22 09:30:00"
+    "updated_at": "2026-11-22 09:30:00",
+    "chats": [
+      {
+        "chat_id": "7c6d5e4f-3a2b-4c1d-9e8f-7a6b5c4d3e2f",
+        "title": "노드를 어떻게 나누면 좋을까?",
+        "updated_at": "2026-11-22 11:00:03"
+      }
+    ]
+  },
+  {
+    "project_id": "c2d3e4f5-a6b7-4c8d-9e0f-1a2b3c4d5e6f",
+    "project_name": "여행 계획",
+    "project_description": "",
+    "updated_at": "2026-11-20 14:00:00",
+    "chats": []
   }
 ]
 ```
+
+- 대화가 없는 프로젝트는 `chats`가 빈 배열 `[]`이다.
 
 ### 프로젝트 생성
 
