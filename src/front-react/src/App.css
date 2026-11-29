@@ -189,6 +189,36 @@
     white-space: nowrap;
 }
 
+.nav-row { /* 대화 버튼 + 삭제 버튼 한 줄 */
+    position: relative;
+}
+
+.nav-row .nav-item { /* 제목이 삭제 버튼 밑으로 들어가지 않게 */
+    padding-right: 44px;
+}
+
+.delete-btn { /* 평소엔 숨기고 줄에 마우스를 올리면 표시 */
+    position: absolute;
+    top: 50%;
+    right: 4px;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    transform: translateY(-50%);
+    opacity: 0;
+}
+
+.nav-row:hover .delete-btn,
+.delete-btn:focus-visible {
+    opacity: 1;
+}
+
+@media (hover: none) { /* 터치 기기는 hover가 없으니 항상 표시 */
+    .delete-btn {
+        opacity: 1;
+    }
+}
+
 .nav-sub { /* 프로젝트 안의 대화 */
     min-height: 40px;
     padding-left: 64px;

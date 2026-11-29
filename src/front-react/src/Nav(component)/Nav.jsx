@@ -9,12 +9,11 @@ import { FolderIcon, ChatIcon } from "../shared_component/icons"
 function Nav({
     collapsed,
     onToggle,
-    isNewChat,
-    onNewChat,
     projects,
     chats,
     currentChatId,
     onSelectChat,
+    onDeleteChat,
     onAddProject,
 }) {
     // 접힌 사이드바: 아이콘만 표시
@@ -22,7 +21,7 @@ function Nav({
         return (
             <nav className="sidebar collapsed" aria-label="사이드바">
                 <Header collapsed onToggle={onToggle} />
-                <NewChat collapsed active={isNewChat} onClick={onNewChat} />
+                <NewChat collapsed active={currentChatId === null} onClick={() => onSelectChat(null)} />
                 <hr className="divider" />
                 <button className="icon-btn" type="button" aria-label="프로젝트" onClick={onToggle}>
                     <FolderIcon />
@@ -35,22 +34,18 @@ function Nav({
         )
     }
 
-    // 프로젝트에 속하지 않은 대화만 최근 대화에 표시
-    const recent_chats = chats.filter((chat) => !chat.project_id)
-
     return (
         <nav className="sidebar" aria-label="사이드바">
             {/* 헤더 */}
             <Header onToggle={onToggle} />
 
             {/* 새 채팅 */}
-            <NewChat active={isNewChat} onClick={onNewChat} />
+            <NewChat active={currentChatId === null} onClick={() => onSelectChat(null)} />
             <hr className="divider" />
 
             {/* 프로젝트 */}
             <ProjectList
                 projects={projects}
-                chats={chats}
                 currentChatId={currentChatId}
                 onSelectChat={onSelectChat}
                 onAdd={onAddProject}
@@ -59,9 +54,10 @@ function Nav({
 
             {/* 최근 대화 */}
             <ChatList
-                chats={recent_chats}
+                chats={chats}
                 currentChatId={currentChatId}
                 onSelectChat={onSelectChat}
+                onDeleteChat={onDeleteChat}
             />
 
             {/* 설정 */}

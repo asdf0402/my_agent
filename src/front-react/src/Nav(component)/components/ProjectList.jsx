@@ -1,6 +1,6 @@
 import { PlusIcon, FolderIcon, ChevronIcon } from "../../shared_component/icons"
 
-function ProjectList({ projects, chats, currentChatId, onSelectChat, onAdd }) {
+function ProjectList({ projects, currentChatId, onSelectChat, onAdd }) {
     return (
         <section className="nav-section" aria-labelledby="project-label">
             <div className="nav-section-header">
@@ -13,21 +13,19 @@ function ProjectList({ projects, chats, currentChatId, onSelectChat, onAdd }) {
             {projects.length === 0 && <p className="nav-empty">아직 프로젝트가 없어요</p>}
 
             {projects.map((project) => (
-                <details className="project" key={project.id}>
+                <details className="project" key={project.project_id}>
                     <summary className="nav-item">
                         <span className="chevron"><ChevronIcon size={16} /></span>
                         <FolderIcon size={18} />
-                        <span className="nav-item-label">{project.name}</span>
+                        <span className="nav-item-label">{project.project_name}</span>
                     </summary>
-                    {chats
-                        .filter((chat) => chat.project_id === project.id)
-                        .map((chat) => (
+                    {project.chats.map((chat) => (
                             <button
-                                key={chat.id}
+                                key={chat.chat_id}
                                 className="nav-item nav-sub"
                                 type="button"
-                                aria-current={chat.id === currentChatId ? "page" : undefined}
-                                onClick={() => onSelectChat(chat.id)}
+                                aria-current={chat.chat_id === currentChatId ? "page" : undefined}
+                                onClick={() => onSelectChat(chat.chat_id)}
                             >
                                 <span className="nav-item-label">{chat.title}</span>
                             </button>
