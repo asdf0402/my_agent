@@ -8,7 +8,27 @@ import uuid
 
 # get("/projects")
 def get_project_list(db: sqlite3.Connection, user_id):
-    return data.get_project_list(db, user_id)
+    rows = data.get_project_list(db, user_id)
+    # project_id → 프로젝트 dict (dict는 삽입 순서를 유지하므로 정렬 순서가 보존됨)
+    projects = {}
+    for row in rows:
+        project_id = row["project_id"]
+        if project_id not in projects:
+            projects[project_id] = {
+                "project_id": project_id,
+                "project_name": row["project_name"],
+                "project_description": row["project_description"],
+                "updated_at": row["updated_at"],
+                "chats": [],
+            }
+        if row["chat_id"] is not None:  # 채팅 없는 프로젝트는 LEFT JOIN으로 NULL 한 줄이 옴
+            projects[project_id]["chats"].append({
+                "chat_id": row["chat_id"],
+                "title": row["chat_title"],
+                "updated_at": row["chat_updated_at"],
+            })
+
+    return list(projects.values())
 
 # post("/project")
 def make_project(db, user_id, project_form):

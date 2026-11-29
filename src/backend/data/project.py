@@ -2,20 +2,25 @@ import sqlite3
 import uuid
 
 # get("/projects")
-def get_project_list(db: sqlite3.Connection, user_id: str) -> list[dict]:
+def get_project_list(db: sqlite3.Connection, user_id: str):
     rows = db.execute(
         """
-        SELECT id AS project_id,
-               name AS project_name,
-               description AS project_description,
-               updated_at
-        FROM projects
-        WHERE user_id = ?
-        ORDER BY updated_at DESC
+        SELECT p.id AS project_id,
+               p.name AS project_name,
+               p.description AS project_description,
+               p.updated_at,
+               c.id AS chat_id,
+               c.title AS chat_title,
+               c.updated_at AS chat_updated_at
+        FROM projects p
+        LEFT JOIN chats c ON c.project_id = p.id AND c.user_id = p.user_id
+        WHERE p.user_id = ?
+        ORDER BY p.updated_at DESC, c.updated_at DESC
         """,
         (user_id,),
     ).fetchall()
-    return [dict(row) for row in rows]
+
+    return rows
 
 # post("/project")
 def make_project(

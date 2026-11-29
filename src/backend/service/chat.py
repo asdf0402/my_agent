@@ -4,6 +4,7 @@ import uuid
 
 from fastapi import HTTPException
 
+# post("/chats")
 def make_chat(db, user_id, user_message):
     chat_id = str(uuid.uuid4())
     config = {"configurable": {"thread_id": chat_id}}
@@ -19,9 +20,11 @@ def make_chat(db, user_id, user_message):
 
     return {"chat_id": chat_id, "title": title, "answer": ai_message}
 
+# get("/chats")
 def get_chat_list(db, user_id):
     return data.get_chat_list(db, user_id)
 
+# get("/chat/{chat_id}")
 def get_chat_message(db, user_id, chat_id):
     messages = data.get_chat_message(db, user_id, chat_id)
     if not messages:

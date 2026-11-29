@@ -20,7 +20,12 @@ function App() {
   const [dialog_open, setDialogOpen] = useState(false)
 
   function get_project_list() {
-
+    try {
+      const res = fetch("http://localhost:8000");
+      if (!res.ok) throw new Error(`get project list error (${res.status})`)
+    } catch (err) {
+      
+    }
   }
 
   function get_chat_list() {
