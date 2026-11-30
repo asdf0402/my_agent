@@ -13,6 +13,7 @@ function Nav({
     chats,
     currentChatId,
     onSelectChat,
+    onSelectProjectChat,
     onDeleteChat,
     onAddProject,
 }) {
@@ -47,7 +48,7 @@ function Nav({
             <ProjectList
                 projects={projects}
                 currentChatId={currentChatId}
-                onSelectChat={onSelectChat}
+                onSelectProjectChat={onSelectProjectChat}
                 onAdd={onAddProject}
             />
             <hr className="divider" />

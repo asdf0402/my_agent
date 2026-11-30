@@ -31,6 +31,7 @@ def get_chat_message(db, user_id, chat_id):
         raise HTTPException(status_code=404, detail="Chat not found")
     return {"chat_id": chat_id, "messages": messages}
 
+# post("/chat/{chat_id}/message")
 def agent_answer(db, user_id, chat_id, user_message):
     # LLM을 부르기 전에 본인 대화인지 먼저 확인
     if not data.chat_exists(db, user_id, chat_id):

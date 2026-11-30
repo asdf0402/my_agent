@@ -1,6 +1,6 @@
 import { PlusIcon, FolderIcon, ChevronIcon } from "../../shared_component/icons"
 
-function ProjectList({ projects, currentChatId, onSelectChat, onAdd }) {
+function ProjectList({ projects, currentChatId, onSelectProjectChat, onAdd }) {
     return (
         <section className="nav-section" aria-labelledby="project-label">
             <div className="nav-section-header">
@@ -25,7 +25,7 @@ function ProjectList({ projects, currentChatId, onSelectChat, onAdd }) {
                                 className="nav-item nav-sub"
                                 type="button"
                                 aria-current={chat.chat_id === currentChatId ? "page" : undefined}
-                                onClick={() => onSelectChat(chat.chat_id)}
+                                onClick={() => onSelectProjectChat(project.project_id, chat.chat_id)}
                             >
                                 <span className="nav-item-label">{chat.title}</span>
                             </button>

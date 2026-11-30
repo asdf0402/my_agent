@@ -19,6 +19,7 @@ function App() {
   )
   const [dialog_open, setDialogOpen] = useState(false)
 
+  //get("/projects")
   async function get_project_list() {
     try {
       const res = await fetch("http://localhost:8000/projects");
@@ -27,10 +28,11 @@ function App() {
       
       setProjectList(project_list)
     } catch (err) {
-      console.err(err);
+      console.error(err);
     }
   }
 
+  //get("/chats")
   async function get_chat_list() {
     try {
       const res = await fetch("http://localhost:8000/chats")
@@ -39,7 +41,7 @@ function App() {
 
     setChatList(chat_list)
     } catch (err) {
-      console.err(err);
+      console.error(err);
     }
   }
 
@@ -89,6 +91,52 @@ function App() {
     }
   }
 
+  //--------------project 관련------------------
+  //post("/project")
+  async function create_project({ name, description, guideline }) {
+    try {
+      const res = await fetch("http://localhost:8000/project", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          project_name: name,
+          project_description: description,
+          project_guideline: guideline,
+        }),
+      })
+      if (!res.ok) throw new Error(`create project error (${res.status})`)
+      const project = await res.json()   // { project_id, project_name, project_description, project_guideline }
+
+      // 응답에 chats가 없으므로 빈 배열을 붙여서 목록 맨 앞에 추가
+      setProjectList((prev) => [{ ...project, chats: [] }, ...prev])
+      setDialogOpen(false)
+    } catch (err) {
+      console.error(err)
+    }
+  }
+
+  //get("/project/{project_id}")
+  async function handleSelectProjectChat(project_id, chat_id) {
+    setCurrentChatId(chat_id)
+    if (chat_id === null || chat_id in messages) return   // 새 채팅이거나 이미 불러온 대화
+
+    try {
+      const res = await fetch(`http://localhost:8000/project/${project_id}`)
+      if (!res.ok) throw new Error(`get project messages error ${res.status}`)
+      const rows = await res.json()   // [{ chat_id, id, role, content, created_at }, ...]
+
+      // 프로젝트 안 모든 대화의 메시지가 섞여 오므로 chat_id별로 묶기
+      const grouped = {}
+      for (const row of rows) {
+        if (!grouped[row.chat_id]) grouped[row.chat_id] = []
+        grouped[row.chat_id].push(row)
+      }
+      setMessages((prev) => ({ ...prev, ...grouped }))
+    } catch (err) {
+      console.error(err)
+    }
+  } //end of handleSelectProjectChat
+  
   return (
     <>
         <Nav
@@ -98,6 +146,7 @@ function App() {
           chats={chat_list}
           currentChatId={current_chat_id}
           onSelectChat={handleSelectChat}
+          onSelectProjectChat={handleSelectProjectChat}
           onDeleteChat={delete_chat}
           onAddProject={() => setDialogOpen(true)}
         />
@@ -110,11 +159,11 @@ function App() {
           currentChatId={current_chat_id}
           onCurrentChatId={setCurrentChatId}
         />
-        {/* <Dialog
+        <Dialog
           open={dialog_open}
           onClose={() => setDialogOpen(false)}
           onCreate={create_project}
-        /> */}
+        />
         {/* <Setting /> */}
     </>
   )

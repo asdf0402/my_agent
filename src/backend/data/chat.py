@@ -54,7 +54,7 @@ def get_chat_message(db: sqlite3.Connection, user_id: str, chat_id: str) -> list
     ).fetchall()
     return [dict(row) for row in rows]
 
-
+# post("/chat/{chat_id}/message")
 def chat_exists(db: sqlite3.Connection, user_id: str, chat_id: str) -> bool:
     """본인 대화가 있으면 True."""
     row = db.execute(
@@ -63,7 +63,7 @@ def chat_exists(db: sqlite3.Connection, user_id: str, chat_id: str) -> bool:
     ).fetchone()
     return row is not None
 
-
+# post("/chat/{chat_id}/message")
 def update_messages(
     db: sqlite3.Connection,
     user_id: str,

@@ -22,6 +22,7 @@ function Dialog({ open, onClose, onCreate }) {
         onCreate({
             name: data.get("projectName").trim(),
             description: data.get("projectDescription").trim(),
+            guideline: data.get("projectGuideline").trim(),
         })
         form_ref.current.reset()
     }
@@ -62,6 +63,17 @@ function Dialog({ open, onClose, onCreate }) {
                         name="projectDescription"
                         rows="3"
                         placeholder="이 프로젝트에서 다룰 내용을 적어 주세요"
+                    />
+                </div>
+                <div className="field">
+                    <label htmlFor="project-guideline">
+                        지침 <span className="optional">(선택)</span>
+                    </label>
+                    <textarea
+                        id="project-guideline"
+                        name="projectGuideline"
+                        rows="4"
+                        placeholder="이 프로젝트에서 AI가 따를 규칙을 적어 주세요"
                     />
                 </div>
                 <div className="dialog-actions">
