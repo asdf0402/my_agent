@@ -234,6 +234,7 @@
 /* 프로젝트 펼치기 */
 .project > summary {
     list-style: none;
+    padding-right: 44px; /* 프로젝트 이름이 삭제 버튼 밑으로 들어가지 않게 */
 }
 
 .project > summary::-webkit-details-marker {

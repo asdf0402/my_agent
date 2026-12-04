@@ -12,7 +12,9 @@ function App() {
   const [project_list, setProjectList] = useState([])   // { project_id, project_name, project_description, updated_at, chats}
   const [chat_list, setChatList] = useState([])         // { id, title, updated_at }
   const [current_chat_id, setCurrentChatId] = useState(null)  // null이면 새 채팅 화면
-  const [messages, setMessages] = useState([])          // {  }
+  const [current_project_id, setCurrentProjectId] = useState(null)
+  const [messages, setMessages] = useState({})          // { chat_id: [{ role, content }, ...] }
+  const [project_managing, setProjectManaging] = useState(null);  //추가 예정
   // 좁은 화면에서는 사이드바가 본문을 덮지 않도록 접힌 상태로 시작
   const [sidebar_collapsed, setSidebarCollapsed] = useState(
     () => window.matchMedia("(max-width: 720px)").matches
@@ -55,18 +57,19 @@ function App() {
 
   // get("/chat/{chat_id}")
   async function handleSelectChat(chat_id) {
-  setCurrentChatId(chat_id)
-  if (chat_id === null || chat_id in messages) return   // 새 채팅이거나 이미 불러온 대화
+    setCurrentProjectId(null)
+    setCurrentChatId(chat_id)
+    if (chat_id === null || chat_id in messages) return   // 새 채팅이거나 이미 불러온 대화
 
-  try {
-    const res = await fetch(`http://localhost:8000/chat/${chat_id}`)
-    if (!res.ok) throw new Error(`get chat message error ${res.status}`)
-    const data = await res.json()  // { chat_id, messages: [...] }
-    setMessages((prev) => ({ ...prev, [chat_id]: data.messages }))
-  } catch (err) {
-    console.error(err)
+    try {
+      const res = await fetch(`http://localhost:8000/chat/${chat_id}`)
+      if (!res.ok) throw new Error(`get chat message error ${res.status}`)
+      const data = await res.json()  // { chat_id, messages: [...] }
+      setMessages((prev) => ({ ...prev, [chat_id]: data.messages }))
+    } catch (err) {
+      console.error(err)
+    }
   }
-}
 
   // delete("/chat/{chat_id}")
   async function delete_chat(chat_id) {
@@ -117,6 +120,7 @@ function App() {
 
   //get("/project/{project_id}")
   async function handleSelectProjectChat(project_id, chat_id) {
+    setCurrentProjectId(project_id)
     setCurrentChatId(chat_id)
     if (chat_id === null || chat_id in messages) return   // 새 채팅이거나 이미 불러온 대화
 
@@ -136,6 +140,42 @@ function App() {
       console.error(err)
     }
   } //end of handleSelectProjectChat
+
+  // delete("/project/{project_id}")
+  async function delete_project(project_id) {
+    if (!window.confirm("이 프로젝트와 안의 대화를 모두 삭제할까요?")) return
+
+    try {
+      const res = await fetch(`http://localhost:8000/project/${project_id}`, { method: "DELETE" })
+      if (!res.ok) throw new Error(`delete project error ${res.status}`)
+
+      // 지우기 전에 이 프로젝트에 있던 대화 id를 모아둠 (메시지 캐시 정리용)
+      const project = project_list.find((p) => p.project_id === project_id)
+      const chat_ids = project ? project.chats.map((chat) => chat.chat_id) : []
+
+      // 사이드바 목록에서 빼기
+      setProjectList((prev) => prev.filter((p) => p.project_id !== project_id))
+      // 메시지 캐시에서 그 대화들 빼기
+      setMessages((prev) => {
+        const next = { ...prev }
+        for (const chat_id of chat_ids) delete next[chat_id]
+        return next
+      })
+      // 보고 있던 프로젝트를 지웠으면 새 채팅 화면으로
+      if (current_project_id === project_id) {
+        setCurrentProjectId(null)
+        setCurrentChatId(null)
+      }
+    } catch (err) {
+      console.error(err)
+    }
+  }
+
+  //get("/project/manage") 추가 예정
+  async function handleSelectProject(project_id) {
+    setProjectManaging(true)
+    setCurrentProjectId(project_id)
+  }
   
   return (
     <>
@@ -145,9 +185,11 @@ function App() {
           projects={project_list}
           chats={chat_list}
           currentChatId={current_chat_id}
+          currentProjectId={current_project_id}
           onSelectChat={handleSelectChat}
           onSelectProjectChat={handleSelectProjectChat}
           onDeleteChat={delete_chat}
+          onDeleteProject={delete_project}
           onAddProject={() => setDialogOpen(true)}
         />
         <Main
@@ -156,8 +198,11 @@ function App() {
           projects={project_list}
           chats={chat_list}
           onChatList={setChatList}
+          onProjectList={setProjectList}
           currentChatId={current_chat_id}
           onCurrentChatId={setCurrentChatId}
+          currentProjectId={current_project_id}
+          onProjectManaging={project_managing}
         />
         <Dialog
           open={dialog_open}

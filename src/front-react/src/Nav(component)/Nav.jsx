@@ -12,9 +12,11 @@ function Nav({
     projects,
     chats,
     currentChatId,
+    currentProjectId,
     onSelectChat,
     onSelectProjectChat,
     onDeleteChat,
+    onDeleteProject,
     onAddProject,
 }) {
     // 접힌 사이드바: 아이콘만 표시
@@ -22,7 +24,7 @@ function Nav({
         return (
             <nav className="sidebar collapsed" aria-label="사이드바">
                 <Header collapsed onToggle={onToggle} />
-                <NewChat collapsed active={currentChatId === null} onClick={() => onSelectChat(null)} />
+                <NewChat collapsed active={currentChatId === null && currentProjectId === null} onClick={() => onSelectChat(null)} />
                 <hr className="divider" />
                 <button className="icon-btn" type="button" aria-label="프로젝트" onClick={onToggle}>
                     <FolderIcon />
@@ -41,15 +43,17 @@ function Nav({
             <Header onToggle={onToggle} />
 
             {/* 새 채팅 */}
-            <NewChat active={currentChatId === null} onClick={() => onSelectChat(null)} />
+            <NewChat active={currentChatId === null && currentProjectId === null} onClick={() => onSelectChat(null)} />
             <hr className="divider" />
 
             {/* 프로젝트 */}
             <ProjectList
                 projects={projects}
                 currentChatId={currentChatId}
+                currentProjectId={currentProjectId}
                 onSelectProjectChat={onSelectProjectChat}
                 onAdd={onAddProject}
+                onDelete={onDeleteProject}
             />
             <hr className="divider" />
 
