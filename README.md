@@ -1,50 +1,144 @@
-# my_agent
+# Progent
 
-my_agent는 이 에이전트를 실제 AI 서비스 수준으로 다시 구현하는 개인 프로젝트입니다.
-KT 에이블스쿨에서 배우지 못한 부분을 보완하여 로컬에서 돌아가는 나만의 에이전트를 만드는 것이 목표입니다. 
-대화와 프로젝트를 DB에 저장·조회하는 것부터 시작해, 사용자를 기억하는 장기 메모리와 복잡한 질문을 여러 에이전트가 나눠 처리하는 병렬 실행까지 직접 구현합니다.
+**메일과 업무를 읽고, 지금 무엇을 해야 하는지 근거와 함께 알려 주는 프로젝트 에이전트**
+
+## 왜 만드나
+
+### As-Is
+
+- 기존 AI에 실제 프로젝트를 설명하려면 **많은 내용을 매번 직접 추가**해야 한다.
+- 서로 유기적으로 연결되어 있는 **프로젝트 관리, AI 대화, 이메일이 각각 분리**되어 있어 답답하다.
+
+### To-Be
+
+- 프로젝트 관리, AI 대화, 이메일을 **한곳에서 연결**한다. AI는 따로 설명하지 않아도 프로젝트의 업무, 문서, 메일을 알고 답한다.
+- AI가 메일과 대화에서 업무·이슈를 **뽑아 기록**하고, 쌓인 데이터를 근거로 **다음에 할 일을 제시**한다. 최종 결정은 항상 사람이 한다.
 
 ## 화면
 
-![첫 화면](images/main.png)
+**프로젝트 관리**
 
-## 기술 스택
+![프로젝트 관리 화면](images/screens/project-manage.png)
 
-- **Backend**: FastAPI, LangGraph, LangChain (OpenAI, Tavily), SQLite
-- **Frontend**: React, Vite
+**프로젝트 AI 대화**
+
+![프로젝트 AI 대화 화면](images/screens/project-chat.png)
+
+## 핵심 기능
+
+### 1. 프로젝트 관리
+
+| 탭 | 내용 |
+| --- | --- |
+| 간트차트 · 업무 | 업무의 담당자, 일정, 상태, 우선순위를 관리한다. 같은 데이터를 일정표와 보드로 보여 준다 |
+| 이슈 · 위험 | 이미 생긴 문제와 생길 수 있는 문제, 대응 계획과 담당자를 관리한다 |
+| 진행 보고 | 기간별로 완료한 일, 지연 사항, 다음 계획을 남긴다 |
+| 문서 · 결정사항 | 회의록, 결정사항, 자료를 올리면 프로젝트 전용 RAG에 들어간다 |
+
+여러 명이 함께 쓰는 구조이며, 프로젝트 멤버와 역할로 권한을 나눈다.
+
+### 2. 프로젝트 AI 대화
+
+- 프로젝트 안에서 AI와 대화를 시작하면, 현재 프로젝트 내용을 백엔드에서 정리해서 프롬프트로 입력한다.
+- 사용자는 별도의 설명 없이도 현재 프로젝트를 매우 잘 이해하고 있는 AI와 대화하며 업무를 진행할 수 있다.
+- AI 대화는 개인 대화다. 같은 프로젝트 멤버라도 다른 사람의 대화는 볼 수 없다.
+
+### 3. 데이터 종류에 맞춘 검색
+
+| 데이터 | 예시 | 가져오는 방법 |
+| --- | --- | --- |
+| 구조화 데이터 | 업무 상태, 담당자, 마감일 | SQL |
+| 비구조화 데이터 | 회의록, 결정 이유, 메일 본문 | 프로젝트 전용 RAG (벡터 검색) |
+
+- "지연된 업무가 뭐야?"는 SQL로 정확하게, "이건 왜 이렇게 정했지?"는 RAG로 찾는다.
+- RAG는 프로젝트별로 나뉘어, 다른 프로젝트의 문서가 답변에 섞이지 않는다.
+
+### 4. 메일 연동 (예정)
+
+- 회사가 쓰는 메일 서버에 클라이언트로 연결한다 (Gmail API, Microsoft Graph, IMAP/SMTP).
+- 메일 스레드를 프로젝트에 연결하면 AI가 업무·일정 변경 후보를 뽑고, 사람이 확인한 뒤 저장한다.
+
+### 5. 방향 제시 (예정)
+
+데이터에서 나온 신호를 근거로 다음에 할 일을 제안한다.
+
+> **SNS 카피 확정이 지연될 위험이 있어요**
+> 근거: 마감 11/13, 아직 진행 중 · 담당자가 11/10 메일에서 "검토가 더 필요하다"고 회신
+> 제안: 확인 메일 보내기 [초안 보기] · 마감 하루 미루기 [적용]
+
+## 진행 상황
+
+- [x] 일반 AI 대화 (생성, 이어서 대화, 조회, 삭제)
+- [x] 프로젝트 생성·삭제, 프로젝트 안 AI 대화
+- [x] 프로젝트 관리용 DB 스키마 설계 ([db_schema.md](docs/db_schema.md))
+- [ ] 새 스키마를 백엔드에 반영 (프로젝트 멤버, 업무, 이슈·위험, 진행 보고)
+- [ ] 프로젝트 관리 화면 (간트차트, 업무 보드, 이슈·위험, 진행 보고)
+- [ ] 프로젝트 전용 RAG (문서 업로드, 벡터 검색)
+- [ ] 에이전트가 업무·문서를 SQL과 RAG로 참고하도록 연결
+- [ ] 메일 연동과 업무·이슈 자동 추출
+- [ ] 방향 제시 (근거 + 제안 + 사람 승인)
 
 ## 구조
 
+### 에이전트
+
+![에이전트 구조도](images/agent_architecture.svg)
+
+LangGraph로 만들었다. 라우터가 질문을 분류하고, 질문 종류에 맞는 노드가 답한다.
+
+### DB
+
+![ERD](docs/erd.svg)
+
+`projects`를 중심으로 멤버, 업무, 이슈·위험, 진행 보고, RAG 문서가 연결된다. 자세한 내용은 [db_schema.md](docs/db_schema.md)를 참고한다.
+
+### 코드
+
 ```
-docs/                 API 명세, DB 스키마
-src/backend/
-  main.py             FastAPI 앱 (시작 시 DB 초기화)
-  web/                API 라우터
-  service/            비즈니스 로직, LangGraph 에이전트
-  data/               DB 접근 (SQLite)
-src/front-react/      React 프론트엔드
+src/
+├── backend/            FastAPI 서버
+│   ├── web/            라우터 (요청·응답)
+│   ├── service/        비즈니스 로직, 에이전트(LangGraph)
+│   └── data/           DB 접근 (SQLite)
+└── front-react/        React 프론트엔드 (Vite)
 ```
 
-## 에이전트 구조 (설계)
+## 기술 스택
 
-![에이전트 구조](images/agent_architecture.svg)
+| 영역 | 사용 기술 |
+| --- | --- |
+| 백엔드 | Python, FastAPI, SQLite |
+| 에이전트 | LangGraph, LangChain, OpenAI, Tavily(웹 검색) |
+| 프론트엔드 | React, Vite |
 
-Router가 질문 난이도를 나눕니다. simple과 common은 바로 답하고, complex는 계획을 세운 뒤 Advisor가 서브에이전트 3개를 병렬로 실행합니다. Advisor가 결과를 모아 최종 답변을 만듭니다. 아직 구현 전인 목표 구조입니다.
+## 실행 방법
 
-## 실행
+### 1. 환경 변수
 
-`.env`에 `OPENAI_API_KEY`, `TAVILY_API_KEY`를 설정합니다.
+프로젝트 루트에 `.env` 파일을 만든다.
 
-```bash
+```
+OPENAI_API_KEY=...
+TAVILY_API_KEY=...
+```
+
+### 2. 백엔드 (http://localhost:8000)
+
+```powershell
 uv sync
-cd src/backend && uv run fastapi dev main.py
 ```
 
-```bash
-cd src/front-react && npm install && npm run dev
+```powershell
+cd src/backend; uv run uvicorn main:app --reload
+```
+
+### 3. 프론트엔드 (http://localhost:5173)
+
+```powershell
+cd src/front-react; npm install; npm run dev
 ```
 
 ## 문서
 
-- [API 명세](docs/api_specification.md)
+- [API 명세서](docs/api_specification.md)
 - [DB 스키마](docs/db_schema.md)
