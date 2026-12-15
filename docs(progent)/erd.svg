@@ -1,0 +1,412 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1690" height="1440" viewBox="0 0 1690 1440" font-family="Segoe UI, Malgun Gothic, sans-serif" xmlns:c2pa="http://c2pa.org/manifest">
+<rect width="1690" height="1440" fill="#ffffff"/>
+<g fill="none" stroke="#777" stroke-width="1">
+<path d="M723 140 L976 140"/>
+<path d="M733 133 L733 147"/>
+<path d="M976 133 L963 140 L976 147"/>
+<path d="M1176 140 L1430 140"/>
+<path d="M1186 133 L1186 147"/>
+<path d="M1430 133 L1417 140 L1430 147"/>
+<path d="M140 80 L140 50 L1076 50 L1076 80"/>
+<path d="M133 71 L147 71"/>
+<path d="M1069 80 L1076 67 L1083 80"/>
+<path d="M105 80 L105 22 L1530 22 L1530 80"/>
+<path d="M98 71 L112 71"/>
+<path d="M1523 80 L1530 67 L1537 80"/>
+<path d="M125 304 L125 510"/>
+<path d="M118 313 L132 313"/>
+<path d="M118 510 L125 497 L132 510"/>
+<path d="M623 340 L623 474"/>
+<path d="M616 349 L630 349"/>
+<path d="M215 474 L1530 474"/>
+<path d="M215 474 L215 510"/>
+<path d="M208 510 L215 497 L222 510"/>
+<path d="M510 474 L510 510"/>
+<path d="M503 510 L510 497 L517 510"/>
+<path d="M850 474 L850 510"/>
+<path d="M843 510 L850 497 L857 510"/>
+<path d="M1190 474 L1190 510"/>
+<path d="M1183 510 L1190 497 L1197 510"/>
+<path d="M1530 474 L1530 510"/>
+<path d="M1523 510 L1530 497 L1537 510"/>
+<path d="M70 180 L28 180 L28 900 L1530 900"/>
+<path d="M60 173 L60 187"/>
+<path d="M510 900 L510 824"/>
+<path d="M503 824 L510 837 L517 824"/>
+<path d="M850 900 L850 806"/>
+<path d="M843 806 L850 819 L857 806"/>
+<path d="M1190 900 L1190 752"/>
+<path d="M1183 752 L1190 765 L1197 752"/>
+<path d="M1530 900 L1530 770"/>
+<path d="M1523 770 L1530 783 L1537 770"/>
+<path d="M310 130 L270 130"/>
+<path d="M300 123 L300 137"/>
+<path d="M270 123 L283 130 L270 137"/>
+<path d="M480 130 L523 130"/>
+<path d="M490 123 L490 137"/>
+<path d="M523 123 L510 130 L523 137"/>
+<path d="M395 196 L395 236"/>
+<path d="M388 204 L402 204"/>
+<path d="M388 236 L395 223 L402 236"/>
+<path d="M240 304 L240 340 L290 340"/>
+<path d="M233 313 L247 313"/>
+<path d="M290 333 L277 340 L290 347"/>
+<path d="M340 474 L340 710 L310 710"/>
+<path d="M310 703 L323 710 L310 717"/>
+<path d="M28 790 L110 790"/>
+<path d="M110 783 L97 790 L110 797"/>
+<path d="M610 640 L750 640"/>
+<path d="M610 633 L623 640 L610 647"/>
+<path d="M740 633 L740 647"/>
+<path d="M950 640 L1090 640"/>
+<path d="M960 633 L960 647"/>
+<path d="M1090 633 L1077 640 L1090 647"/>
+<path d="M28 900 L28 1400 L1260 1400 L1260 1364"/>
+<path d="M1253 1364 L1260 1377 L1267 1364"/>
+<path d="M28 1000 L850 1000"/>
+<path d="M850 993 L837 1000 L850 1007"/>
+<path d="M1050 1000 L1160 1000"/>
+<path d="M1060 993 L1060 1007"/>
+<path d="M1160 993 L1147 1000 L1160 1007"/>
+<path d="M1340 474 L1340 960"/>
+<path d="M1333 960 L1340 947 L1347 960"/>
+<path d="M1360 1000 L1430 1000"/>
+<path d="M1370 993 L1370 1007"/>
+<path d="M1430 993 L1417 1000 L1430 1007"/>
+<path d="M1580 770 L1580 960"/>
+<path d="M1573 779 L1587 779"/>
+<path d="M1573 960 L1580 947 L1587 960"/>
+<path d="M1360 1210 L1430 1210"/>
+<path d="M1370 1203 L1370 1217"/>
+<path d="M1430 1203 L1417 1210 L1430 1217"/>
+<path d="M1630 200 L1660 200 L1660 1418 L1300 1418 L1300 1364"/>
+<path d="M1630 193 L1643 200 L1630 207"/>
+<path d="M1293 1373 L1307 1373"/>
+<path d="M28 1040 L700 1040"/>
+<path d="M170 1040 L170 1080"/>
+<path d="M163 1080 L170 1067 L177 1080"/>
+<path d="M440 1040 L440 1080"/>
+<path d="M433 1080 L440 1067 L447 1080"/>
+<path d="M700 1040 L700 1080"/>
+<path d="M693 1080 L700 1067 L707 1080"/>
+</g>
+<text x="849" y="126" font-size="13" fill="#666" text-anchor="middle" dominant-baseline="central">포함</text>
+<text x="1303" y="126" font-size="13" fill="#666" text-anchor="middle" dominant-baseline="central">보유</text>
+<text x="608" y="64" font-size="13" fill="#666" text-anchor="middle" dominant-baseline="central">소유</text>
+<text x="1017" y="35" font-size="13" fill="#666" text-anchor="middle" dominant-baseline="central">작성</text>
+<text x="135" y="407" font-size="13" fill="#666" text-anchor="start" dominant-baseline="central">참여</text>
+<text x="225" y="492" font-size="13" fill="#666" text-anchor="start" dominant-baseline="central">멤버</text>
+<text x="520" y="492" font-size="13" fill="#666" text-anchor="start" dominant-baseline="central">게시판</text>
+<text x="860" y="492" font-size="13" fill="#666" text-anchor="start" dominant-baseline="central">업무</text>
+<text x="1200" y="492" font-size="13" fill="#666" text-anchor="start" dominant-baseline="central">할 일</text>
+<text x="1540" y="492" font-size="13" fill="#666" text-anchor="start" dominant-baseline="central">문서</text>
+<text x="520" y="870" font-size="13" fill="#666" text-anchor="start" dominant-baseline="central">담당·작성</text>
+<text x="860" y="870" font-size="13" fill="#666" text-anchor="start" dominant-baseline="central">담당·생성</text>
+<text x="1200" y="870" font-size="13" fill="#666" text-anchor="start" dominant-baseline="central">소유</text>
+<text x="1540" y="870" font-size="13" fill="#666" text-anchor="start" dominant-baseline="central">등록</text>
+<text x="290" y="106" font-size="13" fill="#666" text-anchor="middle" dominant-baseline="central">소속</text>
+<text x="178" y="320" font-size="13" fill="#666" text-anchor="start" dominant-baseline="central">요청·처리</text>
+<text x="350" y="544" font-size="13" fill="#666" text-anchor="start" dominant-baseline="central">알림</text>
+<text x="69" y="776" font-size="13" fill="#666" text-anchor="middle" dominant-baseline="central">받음·발생</text>
+<text x="680" y="626" font-size="13" fill="#666" text-anchor="middle" dominant-baseline="central">관련</text>
+<text x="1020" y="626" font-size="13" fill="#666" text-anchor="middle" dominant-baseline="central">연결</text>
+<text x="1270" y="1386" font-size="13" fill="#666" text-anchor="start" dominant-baseline="central">주인</text>
+<text x="440" y="986" font-size="13" fill="#666" text-anchor="middle" dominant-baseline="central">메일 계정 연결</text>
+<text x="1105" y="986" font-size="13" fill="#666" text-anchor="middle" dominant-baseline="central">가져옴</text>
+<text x="1350" y="492" font-size="13" fill="#666" text-anchor="start" dominant-baseline="central">AI 입력</text>
+<text x="1395" y="986" font-size="13" fill="#666" text-anchor="middle" dominant-baseline="central">첨부</text>
+<text x="1590" y="865" font-size="13" fill="#666" text-anchor="start" dominant-baseline="central">문서로 저장</text>
+<text x="1395" y="1196" font-size="13" fill="#666" text-anchor="middle" dominant-baseline="central">받는 사람</text>
+<text x="1655" y="268" font-size="13" fill="#666" text-anchor="end" dominant-baseline="central">메일 카드</text>
+<text x="110" y="1026" font-size="13" fill="#666" text-anchor="middle" dominant-baseline="central">로그인</text>
+<rect x="70" y="80" width="200" height="224" rx="8" fill="#ffffff" stroke="#777" stroke-width="1"/>
+<text x="84" y="98" font-size="15" font-weight="600" fill="#222" dominant-baseline="central">users</text>
+<line x1="70" y1="114" x2="270" y2="114" stroke="#777" stroke-width="1"/>
+<text x="84" y="123" font-size="13" fill="#222" dominant-baseline="central">id</text>
+<text x="256" y="123" font-size="13" fill="#666" text-anchor="end" dominant-baseline="central">PK</text>
+<text x="84" y="141" font-size="13" fill="#222" dominant-baseline="central">username</text>
+<text x="84" y="159" font-size="13" fill="#222" dominant-baseline="central">email</text>
+<text x="84" y="177" font-size="13" fill="#222" dominant-baseline="central">password_hash</text>
+<text x="84" y="195" font-size="13" fill="#222" dominant-baseline="central">email_verified_at</text>
+<text x="84" y="213" font-size="13" fill="#222" dominant-baseline="central">organization_id</text>
+<text x="256" y="213" font-size="13" fill="#666" text-anchor="end" dominant-baseline="central">FK</text>
+<text x="84" y="231" font-size="13" fill="#222" dominant-baseline="central">position</text>
+<text x="84" y="249" font-size="13" fill="#222" dominant-baseline="central">job_title</text>
+<text x="84" y="267" font-size="13" fill="#222" dominant-baseline="central">inbound_email</text>
+<text x="84" y="285" font-size="13" fill="#222" dominant-baseline="central">created_at</text>
+<rect x="523" y="80" width="200" height="260" rx="8" fill="#ffffff" stroke="#777" stroke-width="1"/>
+<text x="537" y="98" font-size="15" font-weight="600" fill="#222" dominant-baseline="central">projects</text>
+<line x1="523" y1="114" x2="723" y2="114" stroke="#777" stroke-width="1"/>
+<text x="537" y="123" font-size="13" fill="#222" dominant-baseline="central">id</text>
+<text x="709" y="123" font-size="13" fill="#666" text-anchor="end" dominant-baseline="central">PK</text>
+<text x="537" y="141" font-size="13" fill="#222" dominant-baseline="central">organization_id</text>
+<text x="709" y="141" font-size="13" fill="#666" text-anchor="end" dominant-baseline="central">FK</text>
+<text x="537" y="159" font-size="13" fill="#222" dominant-baseline="central">name</text>
+<text x="537" y="177" font-size="13" fill="#222" dominant-baseline="central">description</text>
+<text x="537" y="195" font-size="13" fill="#222" dominant-baseline="central">guideline</text>
+<text x="537" y="213" font-size="13" fill="#222" dominant-baseline="central">is_company_wide</text>
+<text x="537" y="231" font-size="13" fill="#222" dominant-baseline="central">status</text>
+<text x="537" y="249" font-size="13" fill="#222" dominant-baseline="central">health</text>
+<text x="537" y="267" font-size="13" fill="#222" dominant-baseline="central">start_date</text>
+<text x="537" y="285" font-size="13" fill="#222" dominant-baseline="central">due_date</text>
+<text x="537" y="303" font-size="13" fill="#222" dominant-baseline="central">created_at</text>
+<text x="537" y="321" font-size="13" fill="#222" dominant-baseline="central">updated_at</text>
+<rect x="976" y="80" width="200" height="152" rx="8" fill="#ffffff" stroke="#777" stroke-width="1"/>
+<text x="990" y="98" font-size="15" font-weight="600" fill="#222" dominant-baseline="central">chats</text>
+<line x1="976" y1="114" x2="1176" y2="114" stroke="#777" stroke-width="1"/>
+<text x="990" y="123" font-size="13" fill="#222" dominant-baseline="central">id</text>
+<text x="1162" y="123" font-size="13" fill="#666" text-anchor="end" dominant-baseline="central">PK</text>
+<text x="990" y="141" font-size="13" fill="#222" dominant-baseline="central">user_id</text>
+<text x="1162" y="141" font-size="13" fill="#666" text-anchor="end" dominant-baseline="central">FK</text>
+<text x="990" y="159" font-size="13" fill="#222" dominant-baseline="central">project_id</text>
+<text x="1162" y="159" font-size="13" fill="#666" text-anchor="end" dominant-baseline="central">FK</text>
+<text x="990" y="177" font-size="13" fill="#222" dominant-baseline="central">title</text>
+<text x="990" y="195" font-size="13" fill="#222" dominant-baseline="central">created_at</text>
+<text x="990" y="213" font-size="13" fill="#222" dominant-baseline="central">updated_at</text>
+<rect x="1430" y="80" width="200" height="170" rx="8" fill="#ffffff" stroke="#777" stroke-width="1"/>
+<text x="1444" y="98" font-size="15" font-weight="600" fill="#222" dominant-baseline="central">messages</text>
+<line x1="1430" y1="114" x2="1630" y2="114" stroke="#777" stroke-width="1"/>
+<text x="1444" y="123" font-size="13" fill="#222" dominant-baseline="central">id</text>
+<text x="1616" y="123" font-size="13" fill="#666" text-anchor="end" dominant-baseline="central">PK</text>
+<text x="1444" y="141" font-size="13" fill="#222" dominant-baseline="central">chat_id</text>
+<text x="1616" y="141" font-size="13" fill="#666" text-anchor="end" dominant-baseline="central">FK</text>
+<text x="1444" y="159" font-size="13" fill="#222" dominant-baseline="central">user_id</text>
+<text x="1616" y="159" font-size="13" fill="#666" text-anchor="end" dominant-baseline="central">FK</text>
+<text x="1444" y="177" font-size="13" fill="#222" dominant-baseline="central">role</text>
+<text x="1444" y="195" font-size="13" fill="#222" dominant-baseline="central">content</text>
+<text x="1444" y="213" font-size="13" fill="#222" dominant-baseline="central">email_id</text>
+<text x="1616" y="213" font-size="13" fill="#666" text-anchor="end" dominant-baseline="central">FK</text>
+<text x="1444" y="231" font-size="13" fill="#222" dominant-baseline="central">created_at</text>
+<rect x="70" y="510" width="200" height="116" rx="8" fill="#ffffff" stroke="#777" stroke-width="1"/>
+<text x="84" y="528" font-size="15" font-weight="600" fill="#222" dominant-baseline="central">project_members</text>
+<line x1="70" y1="544" x2="270" y2="544" stroke="#777" stroke-width="1"/>
+<text x="84" y="553" font-size="13" fill="#222" dominant-baseline="central">project_id</text>
+<text x="256" y="553" font-size="13" fill="#666" text-anchor="end" dominant-baseline="central">PK,FK</text>
+<text x="84" y="571" font-size="13" fill="#222" dominant-baseline="central">user_id</text>
+<text x="256" y="571" font-size="13" fill="#666" text-anchor="end" dominant-baseline="central">PK,FK</text>
+<text x="84" y="589" font-size="13" fill="#222" dominant-baseline="central">role</text>
+<text x="84" y="607" font-size="13" fill="#222" dominant-baseline="central">joined_at</text>
+<rect x="410" y="510" width="200" height="314" rx="8" fill="#ffffff" stroke="#777" stroke-width="1"/>
+<text x="424" y="528" font-size="15" font-weight="600" fill="#222" dominant-baseline="central">board_posts</text>
+<line x1="410" y1="544" x2="610" y2="544" stroke="#777" stroke-width="1"/>
+<text x="424" y="553" font-size="13" fill="#222" dominant-baseline="central">id</text>
+<text x="596" y="553" font-size="13" fill="#666" text-anchor="end" dominant-baseline="central">PK</text>
+<text x="424" y="571" font-size="13" fill="#222" dominant-baseline="central">project_id</text>
+<text x="596" y="571" font-size="13" fill="#666" text-anchor="end" dominant-baseline="central">FK</text>
+<text x="424" y="589" font-size="13" fill="#222" dominant-baseline="central">category</text>
+<text x="424" y="607" font-size="13" fill="#222" dominant-baseline="central">title</text>
+<text x="424" y="625" font-size="13" fill="#222" dominant-baseline="central">content</text>
+<text x="424" y="643" font-size="13" fill="#222" dominant-baseline="central">status</text>
+<text x="424" y="661" font-size="13" fill="#222" dominant-baseline="central">priority</text>
+<text x="424" y="679" font-size="13" fill="#222" dominant-baseline="central">owner_id</text>
+<text x="596" y="679" font-size="13" fill="#666" text-anchor="end" dominant-baseline="central">FK</text>
+<text x="424" y="697" font-size="13" fill="#222" dominant-baseline="central">due_date</text>
+<text x="424" y="715" font-size="13" fill="#222" dominant-baseline="central">task_id</text>
+<text x="596" y="715" font-size="13" fill="#666" text-anchor="end" dominant-baseline="central">FK</text>
+<text x="424" y="733" font-size="13" fill="#222" dominant-baseline="central">is_pinned</text>
+<text x="424" y="751" font-size="13" fill="#222" dominant-baseline="central">created_by</text>
+<text x="596" y="751" font-size="13" fill="#666" text-anchor="end" dominant-baseline="central">FK</text>
+<text x="424" y="769" font-size="13" fill="#222" dominant-baseline="central">created_at</text>
+<text x="424" y="787" font-size="13" fill="#222" dominant-baseline="central">updated_at</text>
+<text x="424" y="805" font-size="13" fill="#222" dominant-baseline="central">resolved_at</text>
+<rect x="750" y="510" width="200" height="296" rx="8" fill="#ffffff" stroke="#777" stroke-width="1"/>
+<text x="764" y="528" font-size="15" font-weight="600" fill="#222" dominant-baseline="central">tasks</text>
+<line x1="750" y1="544" x2="950" y2="544" stroke="#777" stroke-width="1"/>
+<text x="764" y="553" font-size="13" fill="#222" dominant-baseline="central">id</text>
+<text x="936" y="553" font-size="13" fill="#666" text-anchor="end" dominant-baseline="central">PK</text>
+<text x="764" y="571" font-size="13" fill="#222" dominant-baseline="central">project_id</text>
+<text x="936" y="571" font-size="13" fill="#666" text-anchor="end" dominant-baseline="central">FK</text>
+<text x="764" y="589" font-size="13" fill="#222" dominant-baseline="central">title</text>
+<text x="764" y="607" font-size="13" fill="#222" dominant-baseline="central">description</text>
+<text x="764" y="625" font-size="13" fill="#222" dominant-baseline="central">criteria</text>
+<text x="764" y="643" font-size="13" fill="#222" dominant-baseline="central">status</text>
+<text x="764" y="661" font-size="13" fill="#222" dominant-baseline="central">priority</text>
+<text x="764" y="679" font-size="13" fill="#222" dominant-baseline="central">assignee_id</text>
+<text x="936" y="679" font-size="13" fill="#666" text-anchor="end" dominant-baseline="central">FK</text>
+<text x="764" y="697" font-size="13" fill="#222" dominant-baseline="central">start_date</text>
+<text x="764" y="715" font-size="13" fill="#222" dominant-baseline="central">due_date</text>
+<text x="764" y="733" font-size="13" fill="#222" dominant-baseline="central">created_by</text>
+<text x="936" y="733" font-size="13" fill="#666" text-anchor="end" dominant-baseline="central">FK</text>
+<text x="764" y="751" font-size="13" fill="#222" dominant-baseline="central">created_at</text>
+<text x="764" y="769" font-size="13" fill="#222" dominant-baseline="central">updated_at</text>
+<text x="764" y="787" font-size="13" fill="#222" dominant-baseline="central">completed_at</text>
+<rect x="1090" y="510" width="200" height="242" rx="8" fill="#ffffff" stroke="#777" stroke-width="1"/>
+<text x="1104" y="528" font-size="15" font-weight="600" fill="#222" dominant-baseline="central">todos</text>
+<line x1="1090" y1="544" x2="1290" y2="544" stroke="#777" stroke-width="1"/>
+<text x="1104" y="553" font-size="13" fill="#222" dominant-baseline="central">id</text>
+<text x="1276" y="553" font-size="13" fill="#666" text-anchor="end" dominant-baseline="central">PK</text>
+<text x="1104" y="571" font-size="13" fill="#222" dominant-baseline="central">user_id</text>
+<text x="1276" y="571" font-size="13" fill="#666" text-anchor="end" dominant-baseline="central">FK</text>
+<text x="1104" y="589" font-size="13" fill="#222" dominant-baseline="central">project_id</text>
+<text x="1276" y="589" font-size="13" fill="#666" text-anchor="end" dominant-baseline="central">FK</text>
+<text x="1104" y="607" font-size="13" fill="#222" dominant-baseline="central">task_id</text>
+<text x="1276" y="607" font-size="13" fill="#666" text-anchor="end" dominant-baseline="central">FK</text>
+<text x="1104" y="625" font-size="13" fill="#222" dominant-baseline="central">content</text>
+<text x="1104" y="643" font-size="13" fill="#222" dominant-baseline="central">todo_date</text>
+<text x="1104" y="661" font-size="13" fill="#222" dominant-baseline="central">is_done</text>
+<text x="1104" y="679" font-size="13" fill="#222" dominant-baseline="central">sort_order</text>
+<text x="1104" y="697" font-size="13" fill="#222" dominant-baseline="central">created_at</text>
+<text x="1104" y="715" font-size="13" fill="#222" dominant-baseline="central">updated_at</text>
+<text x="1104" y="733" font-size="13" fill="#222" dominant-baseline="central">completed_at</text>
+<rect x="1430" y="510" width="200" height="260" rx="8" fill="#ffffff" stroke="#777" stroke-width="1"/>
+<text x="1444" y="528" font-size="15" font-weight="600" fill="#222" dominant-baseline="central">documents</text>
+<line x1="1430" y1="544" x2="1630" y2="544" stroke="#777" stroke-width="1"/>
+<text x="1444" y="553" font-size="13" fill="#222" dominant-baseline="central">id</text>
+<text x="1616" y="553" font-size="13" fill="#666" text-anchor="end" dominant-baseline="central">PK</text>
+<text x="1444" y="571" font-size="13" fill="#222" dominant-baseline="central">project_id</text>
+<text x="1616" y="571" font-size="13" fill="#666" text-anchor="end" dominant-baseline="central">FK</text>
+<text x="1444" y="589" font-size="13" fill="#222" dominant-baseline="central">title</text>
+<text x="1444" y="607" font-size="13" fill="#222" dominant-baseline="central">file_name</text>
+<text x="1444" y="625" font-size="13" fill="#222" dominant-baseline="central">file_type</text>
+<text x="1444" y="643" font-size="13" fill="#222" dominant-baseline="central">mime_type</text>
+<text x="1444" y="661" font-size="13" fill="#222" dominant-baseline="central">file_size</text>
+<text x="1444" y="679" font-size="13" fill="#222" dominant-baseline="central">storage_path</text>
+<text x="1444" y="697" font-size="13" fill="#222" dominant-baseline="central">status</text>
+<text x="1444" y="715" font-size="13" fill="#222" dominant-baseline="central">created_by</text>
+<text x="1616" y="715" font-size="13" fill="#666" text-anchor="end" dominant-baseline="central">FK</text>
+<text x="1444" y="733" font-size="13" fill="#222" dominant-baseline="central">created_at</text>
+<text x="1444" y="751" font-size="13" fill="#222" dominant-baseline="central">updated_at</text>
+<rect x="110" y="670" width="200" height="188" rx="8" fill="#ffffff" stroke="#777" stroke-width="1"/>
+<text x="124" y="688" font-size="15" font-weight="600" fill="#222" dominant-baseline="central">notifications</text>
+<line x1="110" y1="704" x2="310" y2="704" stroke="#777" stroke-width="1"/>
+<text x="124" y="713" font-size="13" fill="#222" dominant-baseline="central">id</text>
+<text x="296" y="713" font-size="13" fill="#666" text-anchor="end" dominant-baseline="central">PK</text>
+<text x="124" y="731" font-size="13" fill="#222" dominant-baseline="central">user_id</text>
+<text x="296" y="731" font-size="13" fill="#666" text-anchor="end" dominant-baseline="central">FK</text>
+<text x="124" y="749" font-size="13" fill="#222" dominant-baseline="central">project_id</text>
+<text x="296" y="749" font-size="13" fill="#666" text-anchor="end" dominant-baseline="central">FK</text>
+<text x="124" y="767" font-size="13" fill="#222" dominant-baseline="central">target_type</text>
+<text x="124" y="785" font-size="13" fill="#222" dominant-baseline="central">target_id</text>
+<text x="124" y="803" font-size="13" fill="#222" dominant-baseline="central">event</text>
+<text x="124" y="821" font-size="13" fill="#222" dominant-baseline="central">actor_id</text>
+<text x="296" y="821" font-size="13" fill="#666" text-anchor="end" dominant-baseline="central">FK</text>
+<text x="124" y="839" font-size="13" fill="#222" dominant-baseline="central">created_at</text>
+<rect x="310" y="80" width="170" height="116" rx="8" fill="#ffffff" stroke="#777" stroke-width="1"/>
+<text x="324" y="98" font-size="15" font-weight="600" fill="#222" dominant-baseline="central">organizations</text>
+<line x1="310" y1="114" x2="480" y2="114" stroke="#777" stroke-width="1"/>
+<text x="324" y="123" font-size="13" fill="#222" dominant-baseline="central">id</text>
+<text x="466" y="123" font-size="13" fill="#666" text-anchor="end" dominant-baseline="central">PK</text>
+<text x="324" y="141" font-size="13" fill="#222" dominant-baseline="central">name</text>
+<text x="324" y="159" font-size="13" fill="#222" dominant-baseline="central">created_at</text>
+<text x="324" y="177" font-size="13" fill="#222" dominant-baseline="central">updated_at</text>
+<rect x="290" y="236" width="215" height="206" rx="8" fill="#ffffff" stroke="#777" stroke-width="1"/>
+<text x="304" y="254" font-size="15" font-weight="600" fill="#222" dominant-baseline="central">organization_join_requests</text>
+<line x1="290" y1="270" x2="505" y2="270" stroke="#777" stroke-width="1"/>
+<text x="304" y="279" font-size="13" fill="#222" dominant-baseline="central">id</text>
+<text x="491" y="279" font-size="13" fill="#666" text-anchor="end" dominant-baseline="central">PK</text>
+<text x="304" y="297" font-size="13" fill="#222" dominant-baseline="central">organization_id</text>
+<text x="491" y="297" font-size="13" fill="#666" text-anchor="end" dominant-baseline="central">FK</text>
+<text x="304" y="315" font-size="13" fill="#222" dominant-baseline="central">user_id</text>
+<text x="491" y="315" font-size="13" fill="#666" text-anchor="end" dominant-baseline="central">FK</text>
+<text x="304" y="333" font-size="13" fill="#222" dominant-baseline="central">kind</text>
+<text x="304" y="351" font-size="13" fill="#222" dominant-baseline="central">invited_by</text>
+<text x="491" y="351" font-size="13" fill="#666" text-anchor="end" dominant-baseline="central">FK</text>
+<text x="304" y="369" font-size="13" fill="#222" dominant-baseline="central">status</text>
+<text x="304" y="387" font-size="13" fill="#222" dominant-baseline="central">decided_by</text>
+<text x="491" y="387" font-size="13" fill="#666" text-anchor="end" dominant-baseline="central">FK</text>
+<text x="304" y="405" font-size="13" fill="#222" dominant-baseline="central">created_at</text>
+<text x="304" y="423" font-size="13" fill="#222" dominant-baseline="central">decided_at</text>
+<rect x="850" y="960" width="200" height="242" rx="8" fill="#ffffff" stroke="#777" stroke-width="1"/>
+<text x="864" y="978" font-size="15" font-weight="600" fill="#222" dominant-baseline="central">mail_accounts</text>
+<line x1="850" y1="994" x2="1050" y2="994" stroke="#777" stroke-width="1"/>
+<text x="864" y="1003" font-size="13" fill="#222" dominant-baseline="central">id</text>
+<text x="1036" y="1003" font-size="13" fill="#666" text-anchor="end" dominant-baseline="central">PK</text>
+<text x="864" y="1021" font-size="13" fill="#222" dominant-baseline="central">user_id</text>
+<text x="1036" y="1021" font-size="13" fill="#666" text-anchor="end" dominant-baseline="central">FK</text>
+<text x="864" y="1039" font-size="13" fill="#222" dominant-baseline="central">provider</text>
+<text x="864" y="1057" font-size="13" fill="#222" dominant-baseline="central">email_address</text>
+<text x="864" y="1075" font-size="13" fill="#222" dominant-baseline="central">access_token_enc</text>
+<text x="864" y="1093" font-size="13" fill="#222" dominant-baseline="central">refresh_token_enc</text>
+<text x="864" y="1111" font-size="13" fill="#222" dominant-baseline="central">token_expires_at</text>
+<text x="864" y="1129" font-size="13" fill="#222" dominant-baseline="central">sync_cursor</text>
+<text x="864" y="1147" font-size="13" fill="#222" dominant-baseline="central">status</text>
+<text x="864" y="1165" font-size="13" fill="#222" dominant-baseline="central">last_synced_at</text>
+<text x="864" y="1183" font-size="13" fill="#222" dominant-baseline="central">created_at</text>
+<rect x="1160" y="960" width="200" height="404" rx="8" fill="#ffffff" stroke="#777" stroke-width="1"/>
+<text x="1174" y="978" font-size="15" font-weight="600" fill="#222" dominant-baseline="central">emails</text>
+<line x1="1160" y1="994" x2="1360" y2="994" stroke="#777" stroke-width="1"/>
+<text x="1174" y="1003" font-size="13" fill="#222" dominant-baseline="central">id</text>
+<text x="1346" y="1003" font-size="13" fill="#666" text-anchor="end" dominant-baseline="central">PK</text>
+<text x="1174" y="1021" font-size="13" fill="#222" dominant-baseline="central">user_id</text>
+<text x="1346" y="1021" font-size="13" fill="#666" text-anchor="end" dominant-baseline="central">FK</text>
+<text x="1174" y="1039" font-size="13" fill="#222" dominant-baseline="central">source</text>
+<text x="1174" y="1057" font-size="13" fill="#222" dominant-baseline="central">mail_account_id</text>
+<text x="1346" y="1057" font-size="13" fill="#666" text-anchor="end" dominant-baseline="central">FK</text>
+<text x="1174" y="1075" font-size="13" fill="#222" dominant-baseline="central">direction</text>
+<text x="1174" y="1093" font-size="13" fill="#222" dominant-baseline="central">provider_message_id</text>
+<text x="1174" y="1111" font-size="13" fill="#222" dominant-baseline="central">message_id_header</text>
+<text x="1174" y="1129" font-size="13" fill="#222" dominant-baseline="central">thread_key</text>
+<text x="1174" y="1147" font-size="13" fill="#222" dominant-baseline="central">subject</text>
+<text x="1174" y="1165" font-size="13" fill="#222" dominant-baseline="central">from_address</text>
+<text x="1174" y="1183" font-size="13" fill="#222" dominant-baseline="central">from_name</text>
+<text x="1174" y="1201" font-size="13" fill="#222" dominant-baseline="central">snippet</text>
+<text x="1174" y="1219" font-size="13" fill="#222" dominant-baseline="central">body_text</text>
+<text x="1174" y="1237" font-size="13" fill="#222" dominant-baseline="central">body_html_path</text>
+<text x="1174" y="1255" font-size="13" fill="#222" dominant-baseline="central">sent_at</text>
+<text x="1174" y="1273" font-size="13" fill="#222" dominant-baseline="central">is_read</text>
+<text x="1174" y="1291" font-size="13" fill="#222" dominant-baseline="central">is_starred</text>
+<text x="1174" y="1309" font-size="13" fill="#222" dominant-baseline="central">is_spam</text>
+<text x="1174" y="1327" font-size="13" fill="#222" dominant-baseline="central">project_id</text>
+<text x="1346" y="1327" font-size="13" fill="#666" text-anchor="end" dominant-baseline="central">FK</text>
+<text x="1174" y="1345" font-size="13" fill="#222" dominant-baseline="central">created_at</text>
+<rect x="1430" y="960" width="200" height="170" rx="8" fill="#ffffff" stroke="#777" stroke-width="1"/>
+<text x="1444" y="978" font-size="15" font-weight="600" fill="#222" dominant-baseline="central">email_attachments</text>
+<line x1="1430" y1="994" x2="1630" y2="994" stroke="#777" stroke-width="1"/>
+<text x="1444" y="1003" font-size="13" fill="#222" dominant-baseline="central">id</text>
+<text x="1616" y="1003" font-size="13" fill="#666" text-anchor="end" dominant-baseline="central">PK</text>
+<text x="1444" y="1021" font-size="13" fill="#222" dominant-baseline="central">email_id</text>
+<text x="1616" y="1021" font-size="13" fill="#666" text-anchor="end" dominant-baseline="central">FK</text>
+<text x="1444" y="1039" font-size="13" fill="#222" dominant-baseline="central">file_name</text>
+<text x="1444" y="1057" font-size="13" fill="#222" dominant-baseline="central">mime_type</text>
+<text x="1444" y="1075" font-size="13" fill="#222" dominant-baseline="central">file_size</text>
+<text x="1444" y="1093" font-size="13" fill="#222" dominant-baseline="central">storage_path</text>
+<text x="1444" y="1111" font-size="13" fill="#222" dominant-baseline="central">document_id</text>
+<text x="1616" y="1111" font-size="13" fill="#666" text-anchor="end" dominant-baseline="central">FK</text>
+<rect x="1430" y="1170" width="200" height="116" rx="8" fill="#ffffff" stroke="#777" stroke-width="1"/>
+<text x="1444" y="1188" font-size="15" font-weight="600" fill="#222" dominant-baseline="central">email_recipients</text>
+<line x1="1430" y1="1204" x2="1630" y2="1204" stroke="#777" stroke-width="1"/>
+<text x="1444" y="1213" font-size="13" fill="#222" dominant-baseline="central">email_id</text>
+<text x="1616" y="1213" font-size="13" fill="#666" text-anchor="end" dominant-baseline="central">PK,FK</text>
+<text x="1444" y="1231" font-size="13" fill="#222" dominant-baseline="central">address</text>
+<text x="1616" y="1231" font-size="13" fill="#666" text-anchor="end" dominant-baseline="central">PK</text>
+<text x="1444" y="1249" font-size="13" fill="#222" dominant-baseline="central">name</text>
+<text x="1444" y="1267" font-size="13" fill="#222" dominant-baseline="central">kind</text>
+<text x="1616" y="1267" font-size="13" fill="#666" text-anchor="end" dominant-baseline="central">PK</text>
+<rect x="70" y="1080" width="200" height="206" rx="8" fill="#ffffff" stroke="#777" stroke-width="1"/>
+<text x="84" y="1098" font-size="15" font-weight="600" fill="#222" dominant-baseline="central">refresh_tokens</text>
+<line x1="70" y1="1114" x2="270" y2="1114" stroke="#777" stroke-width="1"/>
+<text x="84" y="1123" font-size="13" fill="#222" dominant-baseline="central">id</text>
+<text x="256" y="1123" font-size="13" fill="#666" text-anchor="end" dominant-baseline="central">PK</text>
+<text x="84" y="1141" font-size="13" fill="#222" dominant-baseline="central">user_id</text>
+<text x="256" y="1141" font-size="13" fill="#666" text-anchor="end" dominant-baseline="central">FK</text>
+<text x="84" y="1159" font-size="13" fill="#222" dominant-baseline="central">token_hash</text>
+<text x="84" y="1177" font-size="13" fill="#222" dominant-baseline="central">family_id</text>
+<text x="84" y="1195" font-size="13" fill="#222" dominant-baseline="central">user_agent</text>
+<text x="84" y="1213" font-size="13" fill="#222" dominant-baseline="central">ip_address</text>
+<text x="84" y="1231" font-size="13" fill="#222" dominant-baseline="central">expires_at</text>
+<text x="84" y="1249" font-size="13" fill="#222" dominant-baseline="central">revoked_at</text>
+<text x="84" y="1267" font-size="13" fill="#222" dominant-baseline="central">created_at</text>
+<rect x="330" y="1080" width="220" height="152" rx="8" fill="#ffffff" stroke="#777" stroke-width="1"/>
+<text x="344" y="1098" font-size="15" font-weight="600" fill="#222" dominant-baseline="central">user_identities</text>
+<line x1="330" y1="1114" x2="550" y2="1114" stroke="#777" stroke-width="1"/>
+<text x="344" y="1123" font-size="13" fill="#222" dominant-baseline="central">id</text>
+<text x="536" y="1123" font-size="13" fill="#666" text-anchor="end" dominant-baseline="central">PK</text>
+<text x="344" y="1141" font-size="13" fill="#222" dominant-baseline="central">user_id</text>
+<text x="536" y="1141" font-size="13" fill="#666" text-anchor="end" dominant-baseline="central">FK</text>
+<text x="344" y="1159" font-size="13" fill="#222" dominant-baseline="central">provider</text>
+<text x="344" y="1177" font-size="13" fill="#222" dominant-baseline="central">provider_user_id</text>
+<text x="344" y="1195" font-size="13" fill="#222" dominant-baseline="central">email</text>
+<text x="344" y="1213" font-size="13" fill="#222" dominant-baseline="central">created_at</text>
+<rect x="590" y="1080" width="220" height="170" rx="8" fill="#ffffff" stroke="#777" stroke-width="1"/>
+<text x="604" y="1098" font-size="15" font-weight="600" fill="#222" dominant-baseline="central">auth_tokens</text>
+<line x1="590" y1="1114" x2="810" y2="1114" stroke="#777" stroke-width="1"/>
+<text x="604" y="1123" font-size="13" fill="#222" dominant-baseline="central">id</text>
+<text x="796" y="1123" font-size="13" fill="#666" text-anchor="end" dominant-baseline="central">PK</text>
+<text x="604" y="1141" font-size="13" fill="#222" dominant-baseline="central">user_id</text>
+<text x="796" y="1141" font-size="13" fill="#666" text-anchor="end" dominant-baseline="central">FK</text>
+<text x="604" y="1159" font-size="13" fill="#222" dominant-baseline="central">purpose</text>
+<text x="604" y="1177" font-size="13" fill="#222" dominant-baseline="central">token_hash</text>
+<text x="604" y="1195" font-size="13" fill="#222" dominant-baseline="central">expires_at</text>
+<text x="604" y="1213" font-size="13" fill="#222" dominant-baseline="central">used_at</text>
+<text x="604" y="1231" font-size="13" fill="#222" dominant-baseline="central">created_at</text>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTpkNmIxNGJhZi0wMTZiLTQ0NWUtYWM5OC05MzJjYTM3YjMyOWQAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaLtWoCQPa1gJYSi1QObo4zsAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDpiNjA1MTljMS02ODkwLTQ3ZjQtYTA0Yi1hN2Y5M2VhZDY5ZjJscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNo0Lh85Q9HLUDe/t2EGvjtygAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggV5bAvqQrQEX5wtYTmGZLmyaAd2VrKW9OP+yEFgj0CFGkZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaCps0kebs/4cNyEdHO/JZQMAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIKnQMOvt3nF1zl4ea0/dTBpFI03nTa6x/jVRAgx/514lZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GYiHZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOmQ2YjE0YmFmLTAxNmItNDQ1ZS1hYzk4LTkzMmNhMzdiMzI5ZC9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOmIxZjBjMmI5LTQ5ZTYtNDIzZC05N2NlLWFhYTI1ODY4YTRkYnJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCBXlsC+pCtARfnC1hOYZkubJoB3ZWspb04/7IQWCPQIUaJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggAqvv3xJqOq2Elr1U/2QOjWWhWvs5N9tqa4+Z4DzflUKiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFgglDH8PYRrmwBHYe6y/6GZbhFcB8yGW419ye1jidFPlG10Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQNm4mkBBox7WU/xlTHGNvh3QMkWw1yTFFczrxgLoCxARjiHXeAtpF3th8HDOCfe0Cg5scmR86iCZMBImuWk+VtU=</c2pa:manifest></metadata></svg>
