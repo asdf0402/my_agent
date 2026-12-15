@@ -63,13 +63,13 @@ def make_project_chats(db, user_id, project_id, user_message):
     chat_id = str(uuid.uuid4())
     config = {"configurable": {"thread_id": chat_id}}
     text = user_message.user_message
+    project_prompt = make_project_prompt(project)
 
     end_state = graph.invoke(
-        {"messages": text, "project_form": project},  # MyState.project_form (dict)
+        {"messages": text, "project_prompt": project},  # MyState.project_form (dict)
         config=config,
     )
-    title = end_state["title"] 
-    ai_message = end_state["answer"]
+    return end_state["answer"]
 
     # data.make_chat이 project_id를 받으므로 그대로 재사용
     data.make_chat(db, user_id, chat_id, title, text, ai_message, project_id=project_id)
@@ -99,3 +99,14 @@ def delete_project(db, user_id, project_id):
     # DB의 CASCADE는 LangGraph 대화 상태까지 지우지 않으므로 대화마다 따로 삭제
     for chat_id in chat_ids:
         checkpointer.delete_thread(chat_id)
+
+def make_project_prompt(user_id, project):
+    prompt = f"""
+        # 역할 
+        너는 현업에서 프로젝트를 돕기 위한 에이전트야. 프로젝트에 대한 여러 정보를 주면 너는 잘 이해하고 내가 묻는 질문에 대답하거나
+        방향성에 대해 많이 얘기 해줘. 그리고 나는 {#유저에 대한 정보}야. 항상 내 관점에서 바라보면서 대답해줘. 
+
+        #프로젝트 정보
+        project_name = {project}
+        project_organization = {project}
+

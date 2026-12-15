@@ -20,3 +20,9 @@ __pycache__/
 
 #claude 
 .claude/
+
+#docs
+docs(progent)/.obsidian
+
+#tmp 
+design
