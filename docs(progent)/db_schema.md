@@ -31,7 +31,7 @@
 ![ERD](erd.svg)
 
 - 선 끝이 세 갈래(까마귀발)인 쪽이 N, 짧은 가로줄이 있는 쪽이 1이다.
-- 한 선이 FK 두 개를 함께 나타내는 곳이 있다: `담당·생성`(`tasks.assignee_id`, `created_by`), `담당·작성`(`board_posts.owner_id`, `created_by`), `받음·발생`(`notifications.user_id`, `actor_id`), `요청·처리`(`organization_join_requests.user_id`, `invited_by`, `decided_by`). `notifications.target_id`는 FK가 아니라 선이 없다.
+- 한 선이 FK 두 개를 함께 나타내는 곳이 있다: `담당·생성`(`tasks.assignee_id`, `created_by`), `담당·작성`(`board_posts.owner_id`, `created_by`), `받음·발생`(`notifications.user_id`, `actor_id`), `요청·처리`(`organization_join_requests.user_id`, `invited_by`, `decided_by`). `notifications.target_id`는 FK가 아니라 선이 없다. `tasks.assignee_id`, `board_posts.owner_id`는 실제로는 `project_members`를 거쳐 사람을 가리키지만(복합 FK), 그림에서는 사람과 바로 이었다.
 - ERD 그림은 아래 SQL에서 테이블·컬럼을 읽어 만든다. 테이블이 바뀌면 다시 만든다.
 
 ## 테이블
@@ -43,6 +43,7 @@
 | id         | TEXT      | PK                    | UUID   |
 | name       | TEXT      | NOT NULL              | 회사 이름  |
 | created_at | TIMESTAMP | NOT NULL, DEFAULT now |        |
+| updated_at | TIMESTAMP | NOT NULL, DEFAULT now | 트리거가 자동 갱신 |
 
 - 회사를 만들면 한 번에(트랜잭션) 처리한다: `organizations` 추가, 만든 사람의 `organization_id` 설정, 만든 사람의 직급을 `대표`로 설정, 회사 프로젝트(`projects.is_company_wide = true`) 추가, 만든 사람을 회사 프로젝트 멤버로 추가.
 - 직원은 회사를 검색해 참가 요청을 보내고, 관리자가 수락하면 들어온다 (`organization_join_requests`).
@@ -50,6 +51,7 @@
   - 회사 관리자가 하는 일: 회사 정보 수정, 직원 직급·직책 지정, 참가 요청 수락·거절, 직원 내보내기, 회사 프로젝트 수정, 회사 삭제.
   - 회사에는 관리자가 최소 한 명 있어야 한다. 마지막 대표의 직급을 바꾸거나 그 사람을 내보낼 수 없다 (코드에서 보장).
   - 회사 삭제는 되돌릴 수 없으므로 추가 확인(비밀번호 재입력 등)을 거친다.
+  - 회사를 지워도 직원 계정은 남는다. `users.organization_id`는 `ON DELETE SET NULL`이라 소속만 비고, 회사의 프로젝트·참가 요청은 CASCADE로 함께 지워진다.
 
 ### organization_join_requests
 
@@ -74,18 +76,18 @@
 
 ### users
 
-| 컬럼            | 타입        | 제약                    | 설명                      |
-| ------------- | --------- | --------------------- | ----------------------- |
-| id            | TEXT      | PK                    | UUID                    |
-| username      | TEXT      | NOT NULL              | 화면 표시 이름                |
-| email         | TEXT      | NOT NULL, UNIQUE      | 로그인 ID                  |
-| password_hash | TEXT      |                       | 비밀번호 해시 (argon2·bcrypt). 소셜 로그인만 쓰면 NULL |
-| email_verified_at | TIMESTAMP |                   | 이메일 인증한 시각. NULL이면 아직 인증 전 |
-| organization_id | TEXT    | FK → organizations.id, ON DELETE CASCADE | 소속 회사. 아직 회사에 들어가지 않았으면 NULL |
-| position      | TEXT      | 정해진 값만 (CHECK)  | 직급: `사원` / `대리` / `과장` / `차장` / `부장` / `대표` |
-| job_title     | TEXT      | 정해진 값만 (CHECK)  | 직책: `팀원` / `파트장` / `팀장` / `본부장`              |
-| inbound_email | TEXT      | UNIQUE                | 개인 전달 주소 (예: `doyun-7f3k@in.progent.app`). Gmail·Outlook이 아닌 메일을 여기로 자동 전달받는다 |
-| created_at    | TIMESTAMP | NOT NULL, DEFAULT now |                         |
+| 컬럼                | 타입        | 제약                                       | 설명                                                                            |
+| ----------------- | --------- | ---------------------------------------- | ----------------------------------------------------------------------------- |
+| id                | TEXT      | PK                                       | UUID                                                                          |
+| username          | TEXT      | NOT NULL                                 | 화면 표시 이름                                                                      |
+| email             | TEXT      | NOT NULL, UNIQUE                         | 로그인 ID                                                                        |
+| password_hash     | TEXT      |                                          | 비밀번호 해시 (argon2·bcrypt). 소셜 로그인만 쓰면 NULL                                      |
+| email_verified_at | TIMESTAMP |                                          | 이메일 인증한 시각. NULL이면 아직 인증 전                                                    |
+| organization_id   | TEXT      | FK → organizations.id, ON DELETE SET NULL | 소속 회사. 아직 회사에 들어가지 않았으면 NULL                                                  |
+| position          | TEXT      | 정해진 값만 (CHECK)                           | 직급: `사원` / `대리` / `과장` / `차장` / `부장` / `대표`                                   |
+| job_title         | TEXT      | 정해진 값만 (CHECK)                           | 직책: `팀원` / `파트장` / `팀장` / `본부장`                                               |
+| inbound_email     | TEXT      | UNIQUE                                   | 개인 전달 주소 (예: `doyun-7f3k@in.progent.app`). Gmail·Outlook이 아닌 메일을 여기로 자동 전달받는다 |
+| created_at        | TIMESTAMP | NOT NULL, DEFAULT now                    |                                                                               |
 
 - 직급·직책은 회사 기준 정보라 `users`에 둔다. 프로젝트 안의 권한(PM, 멤버 등)은 `project_members.role`에서 정한다.
 - 직급·직책은 자유 입력이 아니라 정해진 목록에서 고른다. 목록 밖의 값은 DB가 거절한다 (SQL의 CHECK). 모든 회사가 같은 목록을 쓴다.
@@ -173,7 +175,8 @@
 | updated_at      | TIMESTAMP | NOT NULL, DEFAULT now                              |                                                                |
 
 - 진행률은 저장하지 않고 `tasks`에서 매번 계산한다 (완료 수 ÷ 전체 수).
-- 만든 사람은 따로 저장하지 않는다. 프로젝트를 만들면 만든 사람을 `project_members`에 관리자 역할로 함께 넣는다.
+- 프로젝트는 관리자급(직급 `대표`, 또는 직책 `팀장`·`본부장`)만 만든다 (코드에서 확인).
+- 만든 사람은 따로 저장하지 않는다. 프로젝트를 만들면 만든 사람을 `project_members`에 `role = 'PM'`으로 함께 넣는다.
 - 프로젝트 멤버는 같은 회사 사람 중에서만 고른다.
 - **회사 프로젝트** (`is_company_wide = true`):
   - 회사마다 하나만 있다 (SQL의 부분 UNIQUE 인덱스로 보장).
@@ -186,16 +189,17 @@
 
 ### project_members
 
-| 컬럼         | 타입        | 제약                                            | 설명               |
-| ---------- | --------- | --------------------------------------------- | ---------------- |
-| project_id | TEXT      | PK, FK → projects.id, ON DELETE CASCADE       |                  |
-| user_id    | TEXT      | PK, FK → users.id, ON DELETE CASCADE          |                  |
-| role       | TEXT      | NOT NULL                                      | 권한. 값은 권한 코드를 짤 때 정한다 (예: PM, 멤버, 보기 전용) |
-| joined_at  | TIMESTAMP | NOT NULL, DEFAULT now                         |                  |
+| 컬럼         | 타입        | 제약                                      | 설명                                  |
+| ---------- | --------- | --------------------------------------- | ----------------------------------- |
+| project_id | TEXT      | PK, FK → projects.id, ON DELETE CASCADE |                                     |
+| user_id    | TEXT      | PK, FK → users.id, ON DELETE CASCADE    |                                     |
+| role       | TEXT      | NOT NULL, `'PM'` / `'member'`           | 프로젝트 권한. PM은 프로젝트 수정, member는 일반 멤버 |
+| joined_at  | TIMESTAMP | NOT NULL, DEFAULT now                   |                                     |
 
 - 모든 프로젝트 API는 "이 사용자가 이 프로젝트의 멤버인가"를 먼저 확인한다. RAG 검색 권한도 여기서 정해진다.
-- 프로젝트 수정(정보·멤버·공지 등)은 `role = 'PM'`인 멤버만 한다. 프로젝트 PM은 프로젝트마다 정하는 역할이라 직급·직책과 별개다. 회사 관리자는 모든 프로젝트를 볼 수 있지만, 일반 프로젝트 수정은 그 프로젝트 PM이 한다.
+- 프로젝트 수정(정보·멤버·공지 등)은 `role = 'PM'`인 멤버만 한다. 프로젝트 PM은 프로젝트마다 정하는 역할이라 직급·직책과 별개다. 회사 관리자(대표)는 멤버가 아니어도 같은 회사의 모든 프로젝트를 **읽기만** 할 수 있다. 수정과 AI 대화는 멤버여야 하고, 일반 프로젝트 수정은 그 프로젝트 PM이 한다 (자세한 규칙은 API 명세서 "인가").
 - 일반 직원은 회사 프로젝트에만 자동으로 들어간다. 다른 프로젝트는 PM이 멤버로 추가해야 보인다.
+- 멤버가 빠지면 트리거가 그 프로젝트에서 그 사람이 맡은 업무 담당자(`tasks.assignee_id`)와 게시글 대응 담당자(`board_posts.owner_id`)를 NULL로 바꾼다.
 
 ### tasks
 
@@ -208,13 +212,15 @@
 | criteria     | TEXT      |                                               | 완료 기준                     |
 | status       | TEXT      | NOT NULL, DEFAULT `'todo'`                    | `todo` / `doing` / `done` |
 | priority     | TEXT      | NOT NULL, DEFAULT `'normal'`                  | `high` / `normal` / `low` |
-| assignee_id  | TEXT      | FK → users.id, ON DELETE SET NULL             | 담당자. NULL이면 미지정           |
+| assignee_id  | TEXT      | FK (project_id, assignee_id) → project_members | 담당자. 이 프로젝트 멤버만 가능. NULL이면 미지정 |
 | start_date   | DATE      |                                               | 시작일 (간트차트)                |
 | due_date     | DATE      |                                               | 마감일                       |
 | created_by   | TEXT      | FK → users.id, ON DELETE SET NULL             | 등록한 사람                    |
 | created_at   | TIMESTAMP | NOT NULL, DEFAULT now                         |                           |
-| updated_at   | TIMESTAMP | NOT NULL, DEFAULT now                         |                           |
+| updated_at   | TIMESTAMP | NOT NULL, DEFAULT now                         | 트리거가 자동 갱신                |
 | completed_at | TIMESTAMP |                                               | 실제 완료 시각 (지연 분석용)         |
+
+- `UNIQUE (id, project_id)`를 둔다. 게시글·할 일이 `(task_id, project_id)`로 업무를 가리켜, 다른 프로젝트 업무를 연결하지 못하게 하기 위해서다.
 
 ### board_posts
 
@@ -227,19 +233,21 @@
 | category    | TEXT      | NOT NULL                                      | `notice`(공지) / `issue`(이미 생긴 문제) / `risk`(생길 수 있는 문제) / `report`(진행 보고) / `etc` |     |
 | title       | TEXT      | NOT NULL                                      | 제목                                                                              |     |
 | content     | TEXT      |                                               | 본문                                                                              |     |
-| status      | TEXT      |                                               | `open` / `doing` / `resolved`. 이슈·위험만 쓰고, 나머지는 NULL                             |     |
+| status      | TEXT      |                                               | `open` / `doing` / `resolved`. 이슈·위험은 반드시 있고, 나머지는 반드시 NULL (CHECK)            |     |
 | priority    | TEXT      | NOT NULL, DEFAULT `'normal'`                  | `high` / `normal` / `low`                                                       |     |
-| owner_id    | TEXT      | FK → users.id, ON DELETE SET NULL             | 대응 담당자 (이슈·위험)                                                                  |     |
+| owner_id    | TEXT      | FK (project_id, owner_id) → project_members   | 대응 담당자 (이슈·위험). 이 프로젝트 멤버만 가능                                                   |     |
 | due_date    | DATE      |                                               | 대응 기한 (이슈·위험)                                                                   |     |
-| task_id     | TEXT      | FK → tasks.id, ON DELETE SET NULL             | 관련 업무                                                                           |     |
+| task_id     | TEXT      | FK (task_id, project_id) → tasks(id, project_id) | 관련 업무. 같은 프로젝트 업무만 가능                                                          |     |
 | is_pinned   | BOOLEAN   | NOT NULL, DEFAULT false                       | 목록 위에 고정 (공지 등)                                                                 |     |
 | created_by  | TEXT      | FK → users.id, ON DELETE SET NULL             | 작성자                                                                             |     |
 | created_at  | TIMESTAMP | NOT NULL, DEFAULT now                         |                                                                                 |     |
-| updated_at  | TIMESTAMP | NOT NULL, DEFAULT now                         |                                                                                 |     |
-| resolved_at | TIMESTAMP |                                               | 해결 시각 (해결까지 걸린 기간 계산용)                                                          |     |
+| updated_at  | TIMESTAMP | NOT NULL, DEFAULT now                         | 트리거가 자동 갱신                                                                      |     |
+| resolved_at | TIMESTAMP |                                               | 해결 시각 (해결까지 걸린 기간 계산용). `status = 'resolved'`일 때만 값이 있다 (CHECK)                      |     |
 
 - 진행 보고에 쓰던 업무 수 스냅샷(`tasks_total`, `tasks_done`)과 보고 기간 컬럼은 두지 않는다. 진행률은 `tasks`에서 계산한다.
 - 프로젝트 상태(건강도)는 `projects.health` 한 곳에만 둔다.
+- 해결로 바꿀 때 `resolved_at`을 같이 넣고, 다시 열 때 NULL로 되돌린다. 둘이 어긋나면 DB가 거절한다.
+- 연결한 업무를 지우면 트리거가 `task_id`만 NULL로 바꾼다 (게시글은 남는다).
 - 댓글이 필요해지면 `board_comments` 테이블을 따로 추가한다.
 
 ### notifications
@@ -275,16 +283,18 @@
 | id           | TEXT      | PK                                         | UUID                  |
 | user_id      | TEXT      | NOT NULL, FK → users.id, ON DELETE CASCADE | 할 일 주인 (개인 목록)        |
 | project_id   | TEXT      | FK → projects.id, ON DELETE CASCADE        | NULL이면 프로젝트와 상관없는 할 일 |
-| task_id      | TEXT      | FK → tasks.id, ON DELETE SET NULL          | 업무에서 가져온 할 일이면 그 업무   |
+| task_id      | TEXT      | FK (task_id, project_id) → tasks(id, project_id) | 업무에서 가져온 할 일이면 그 업무. `project_id`가 있어야 한다 (CHECK) |
 | content      | TEXT      | NOT NULL                                   | 할 일 내용                |
 | todo_date    | DATE      | NOT NULL                                   | 할 일 날짜                |
 | is_done      | BOOLEAN   | NOT NULL, DEFAULT false                    | 완료 여부                 |
 | sort_order   | INTEGER   | NOT NULL, DEFAULT 0                        | 화면 정렬 순서              |
 | created_at   | TIMESTAMP | NOT NULL, DEFAULT now                      |                       |
+| updated_at   | TIMESTAMP | NOT NULL, DEFAULT now                      | 트리거가 자동 갱신            |
 | completed_at | TIMESTAMP |                                            | 완료 시각                 |
 
 - 못 끝낸 일을 다음 날로 넘길 때는 `todo_date`만 바꾼다.
 - 할 일을 완료해도 연결된 `tasks.status`는 자동으로 바꾸지 않는다.
+- 연결한 업무를 지우면 트리거가 `task_id`만 NULL로 바꾼다 (할 일은 남는다).
 
 ### documents
 
@@ -303,6 +313,7 @@
 | status       | TEXT      | NOT NULL, DEFAULT `'pending'`                 | `pending` / `indexed` / `failed`: 벡터 DB에 제대로 들어갔는지 |
 | created_by   | TEXT      | FK → users.id, ON DELETE SET NULL             | 올린 사람                                              |
 | created_at   | TIMESTAMP | NOT NULL, DEFAULT now                         |                                                    |
+| updated_at   | TIMESTAMP | NOT NULL, DEFAULT now                         | 제목 변경·`status` 변경 시각. 트리거가 자동 갱신                    |
 
 - 문서 파일만 올릴 수 있다. 허용 형식(`pdf`, `docx`, `md`, `txt`) 밖의 파일은 서버에서 거절한다.
 - 파일은 DB가 아니라 서버 디스크에 저장하고, DB에는 위치(`storage_path`)만 둔다. 나중에 S3 같은 저장소로 옮겨도 이 컬럼만 바꾸면 된다.
@@ -421,9 +432,9 @@
 | project_id | TEXT      | FK → projects.id, ON DELETE CASCADE        | NULL이면 일반 대화           |
 | title      | TEXT      | NOT NULL                                   | 대화 목록에 보일 제목 (첫 메시지로 생성) |
 | created_at | TIMESTAMP | NOT NULL, DEFAULT now                      |                        |
-| updated_at | TIMESTAMP | NOT NULL, DEFAULT now                      | 마지막 메시지 시각. 목록 정렬용     |
+| updated_at | TIMESTAMP | NOT NULL, DEFAULT now                      | 마지막 메시지 시각. 목록 정렬용. 메시지가 들어오면 트리거가 갱신 |
 
-- **일반 대화**(`project_id` NULL)는 여러 개 만들 수 있다. **프로젝트 대화**는 프로젝트마다 사람당 하나다 (SQL의 부분 UNIQUE 인덱스). 처음 프로젝트를 열 때 만든다.
+- **일반 대화**(`project_id` NULL)는 여러 개 만들 수 있다. **프로젝트 대화**는 프로젝트마다 사람당 하나다 (SQL의 부분 UNIQUE 인덱스). 멤버가 될 때 만든다 (프로젝트 만들기, 멤버 추가, 회사 만들기·참가 수락 때 회사 프로젝트).
 - 메일 카드(`role = 'email'`)와 아침 브리핑(`role = 'briefing'`)은 프로젝트 대화에 들어간다.
 - 프로젝트 대화는 따로 지울 수 없다. 프로젝트가 지워지면 같이 지워진다.
 - 대화 입력창의 첨부 파일은 저장하지 않는다. 글자만 뽑아 AI 입력으로 넣고, 그 내용은 LangGraph checkpointer에만 남는다.
@@ -448,6 +459,22 @@
   5. 회사 프로젝트도 같은 방식이다 (새 공지, 각 프로젝트 현황 요약).
 - 대화를 지우면 그 안의 브리핑도 같이 지워진다. 개요 탭은 다음 날 브리핑부터 다시 보인다.
 
+## 무결성 규칙과 트리거
+
+DB가 직접 막거나 처리하는 것이다. 코드에서 빠뜨려도 데이터가 어긋나지 않게 한다.
+
+- **회사 삭제**: 직원 계정은 남고 `users.organization_id`만 NULL이 된다 (`ON DELETE SET NULL`).
+- **다른 프로젝트 참조 금지** (복합 FK):
+  - `tasks (project_id, assignee_id)`, `board_posts (project_id, owner_id)` → `project_members (project_id, user_id)`: 그 프로젝트 멤버만 담당자가 될 수 있다.
+  - `board_posts (task_id, project_id)`, `todos (task_id, project_id)` → `tasks (id, project_id)`: 같은 프로젝트 업무만 연결된다.
+  - 회사 경계(같은 회사 사람인지)는 프로젝트 멤버 추가 때 코드에서 확인한다. 멤버만 담당자가 될 수 있으니 이것으로 충분하다.
+- **NULL로 되돌리는 트리거**: 복합 FK에 `ON DELETE SET NULL`을 걸면 SQLite는 `project_id`까지 NULL로 만들려다 실패한다. 그래서 지우기 전에 트리거로 한 컬럼만 비운다.
+  - `trg_tasks_unlink`: 업무를 지우기 전에 `board_posts.task_id`, `todos.task_id`를 NULL로.
+  - `trg_members_unassign`: 멤버가 빠지기 전에 그 프로젝트의 `tasks.assignee_id`, `board_posts.owner_id`를 NULL로. 사용자 삭제·회사 탈퇴로 멤버가 지워질 때도 같이 동작한다.
+  - PostgreSQL로 옮기면 트리거 대신 `ON DELETE SET NULL (assignee_id)`처럼 컬럼을 지정하면 된다 (PostgreSQL 15부터).
+- **값 제한** (CHECK): `project_members.role`은 `PM`/`member`. 게시판은 이슈·위험만 `status`가 있고, `resolved_at`은 해결 상태일 때만 있다. 할 일에 `task_id`가 있으면 `project_id`도 있어야 한다.
+- **updated_at 자동 갱신**: `organizations`, `projects`, `tasks`, `board_posts`, `todos`, `documents`, `chats`는 `AFTER UPDATE` 트리거가 `updated_at`을 현재 시각으로 바꾼다. 코드에서 직접 넣은 값이 있으면 그 값을 둔다. `messages`가 추가되면 그 대화의 `chats.updated_at`도 바뀐다.
+
 ## 벡터 DB (프로젝트 전용 RAG)
 
 - 조각마다 메타데이터로 `project_id`, `document_id`(= `documents.id`)를 붙인다.
@@ -465,7 +492,8 @@ PRAGMA foreign_keys = ON;
 CREATE TABLE organizations (
     id          TEXT PRIMARY KEY,
     name        TEXT NOT NULL,
-    created_at  TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+    created_at  TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at  TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE TABLE users (
@@ -474,7 +502,7 @@ CREATE TABLE users (
     email           TEXT NOT NULL UNIQUE,
     password_hash   TEXT,
     email_verified_at TIMESTAMP,
-    organization_id TEXT REFERENCES organizations(id) ON DELETE CASCADE,
+    organization_id TEXT REFERENCES organizations(id) ON DELETE SET NULL,
     position        TEXT CHECK (position IN ('사원', '대리', '과장', '차장', '부장', '대표')),
     job_title       TEXT CHECK (job_title IN ('팀원', '파트장', '팀장', '본부장')),
     inbound_email   TEXT UNIQUE,
@@ -558,7 +586,7 @@ CREATE UNIQUE INDEX uq_projects_company_wide ON projects (organization_id) WHERE
 CREATE TABLE project_members (
     project_id  TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
     user_id     TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    role        TEXT NOT NULL,
+    role        TEXT NOT NULL CHECK (role IN ('PM', 'member')),
     joined_at   TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (project_id, user_id)
 );
@@ -572,13 +600,16 @@ CREATE TABLE tasks (
     criteria     TEXT,
     status       TEXT NOT NULL DEFAULT 'todo' CHECK (status IN ('todo', 'doing', 'done')),
     priority     TEXT NOT NULL DEFAULT 'normal' CHECK (priority IN ('high', 'normal', 'low')),
-    assignee_id  TEXT REFERENCES users(id) ON DELETE SET NULL,
+    assignee_id  TEXT,
     start_date   DATE,
     due_date     DATE,
     created_by   TEXT REFERENCES users(id) ON DELETE SET NULL,
     created_at   TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at   TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    completed_at TIMESTAMP
+    completed_at TIMESTAMP,
+    UNIQUE (id, project_id),
+    -- 담당자는 이 프로젝트 멤버만. 멤버가 빠지면 trg_members_unassign이 NULL로 바꾼다
+    FOREIGN KEY (project_id, assignee_id) REFERENCES project_members (project_id, user_id)
 );
 CREATE INDEX idx_tasks_project ON tasks (project_id, status, due_date);
 CREATE INDEX idx_tasks_assignee ON tasks (assignee_id);
@@ -591,14 +622,22 @@ CREATE TABLE board_posts (
     content     TEXT,
     status      TEXT CHECK (status IN ('open', 'doing', 'resolved')),
     priority    TEXT NOT NULL DEFAULT 'normal' CHECK (priority IN ('high', 'normal', 'low')),
-    owner_id    TEXT REFERENCES users(id) ON DELETE SET NULL,
+    owner_id    TEXT,
     due_date    DATE,
-    task_id     TEXT REFERENCES tasks(id) ON DELETE SET NULL,
+    task_id     TEXT,
     is_pinned   BOOLEAN NOT NULL DEFAULT 0,
     created_by  TEXT REFERENCES users(id) ON DELETE SET NULL,
     created_at  TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at  TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    resolved_at TIMESTAMP
+    resolved_at TIMESTAMP,
+    -- 같은 프로젝트의 업무·멤버만 가리킨다
+    FOREIGN KEY (task_id, project_id) REFERENCES tasks (id, project_id),
+    FOREIGN KEY (project_id, owner_id) REFERENCES project_members (project_id, user_id),
+    -- 이슈·위험만 상태가 있다
+    CHECK ((category IN ('issue', 'risk')) = (status IS NOT NULL)),
+    -- 해결 시각은 해결 상태일 때만
+    CHECK ((COALESCE(status, '') = 'resolved' AND resolved_at IS NOT NULL)
+        OR (COALESCE(status, '') <> 'resolved' AND resolved_at IS NULL))
 );
 CREATE INDEX idx_board_posts_project ON board_posts (project_id, category, created_at DESC);
 
@@ -619,13 +658,16 @@ CREATE TABLE todos (
     id           TEXT PRIMARY KEY,
     user_id      TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     project_id   TEXT REFERENCES projects(id) ON DELETE CASCADE,
-    task_id      TEXT REFERENCES tasks(id) ON DELETE SET NULL,
+    task_id      TEXT,
     content      TEXT NOT NULL,
     todo_date    DATE NOT NULL,
     is_done      BOOLEAN NOT NULL DEFAULT 0,
     sort_order   INTEGER NOT NULL DEFAULT 0,
     created_at   TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    completed_at TIMESTAMP
+    updated_at   TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    completed_at TIMESTAMP,
+    FOREIGN KEY (task_id, project_id) REFERENCES tasks (id, project_id),
+    CHECK (task_id IS NULL OR project_id IS NOT NULL)
 );
 CREATE INDEX idx_todos_user_date ON todos (user_id, todo_date);
 
@@ -640,7 +682,8 @@ CREATE TABLE documents (
     storage_path TEXT NOT NULL UNIQUE,
     status       TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'indexed', 'failed')),
     created_by   TEXT REFERENCES users(id) ON DELETE SET NULL,
-    created_at   TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+    created_at   TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at   TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 CREATE INDEX idx_documents_project ON documents (project_id, created_at DESC);
 
@@ -741,6 +784,70 @@ CREATE TABLE messages (
 CREATE INDEX idx_messages_chat ON messages (chat_id, id);
 -- 개요 탭: 내 최신 브리핑
 CREATE INDEX idx_messages_user_role ON messages (user_id, role, created_at DESC);
+
+-- ===== 트리거 =====
+
+-- 업무를 지우기 전에 연결만 끊는다 (복합 FK라 ON DELETE SET NULL 대신)
+CREATE TRIGGER trg_tasks_unlink BEFORE DELETE ON tasks
+BEGIN
+    UPDATE board_posts SET task_id = NULL WHERE task_id = OLD.id;
+    UPDATE todos       SET task_id = NULL WHERE task_id = OLD.id;
+END;
+
+-- 멤버가 빠지기 전에 그 프로젝트에서 맡은 담당을 비운다
+CREATE TRIGGER trg_members_unassign BEFORE DELETE ON project_members
+BEGIN
+    UPDATE tasks       SET assignee_id = NULL WHERE project_id = OLD.project_id AND assignee_id = OLD.user_id;
+    UPDATE board_posts SET owner_id    = NULL WHERE project_id = OLD.project_id AND owner_id    = OLD.user_id;
+END;
+
+CREATE TRIGGER trg_organizations_updated_at AFTER UPDATE ON organizations
+WHEN NEW.updated_at = OLD.updated_at
+BEGIN
+    UPDATE organizations SET updated_at = CURRENT_TIMESTAMP WHERE id = OLD.id;
+END;
+
+CREATE TRIGGER trg_projects_updated_at AFTER UPDATE ON projects
+WHEN NEW.updated_at = OLD.updated_at
+BEGIN
+    UPDATE projects SET updated_at = CURRENT_TIMESTAMP WHERE id = OLD.id;
+END;
+
+CREATE TRIGGER trg_tasks_updated_at AFTER UPDATE ON tasks
+WHEN NEW.updated_at = OLD.updated_at
+BEGIN
+    UPDATE tasks SET updated_at = CURRENT_TIMESTAMP WHERE id = OLD.id;
+END;
+
+CREATE TRIGGER trg_board_posts_updated_at AFTER UPDATE ON board_posts
+WHEN NEW.updated_at = OLD.updated_at
+BEGIN
+    UPDATE board_posts SET updated_at = CURRENT_TIMESTAMP WHERE id = OLD.id;
+END;
+
+CREATE TRIGGER trg_todos_updated_at AFTER UPDATE ON todos
+WHEN NEW.updated_at = OLD.updated_at
+BEGIN
+    UPDATE todos SET updated_at = CURRENT_TIMESTAMP WHERE id = OLD.id;
+END;
+
+CREATE TRIGGER trg_documents_updated_at AFTER UPDATE ON documents
+WHEN NEW.updated_at = OLD.updated_at
+BEGIN
+    UPDATE documents SET updated_at = CURRENT_TIMESTAMP WHERE id = OLD.id;
+END;
+
+CREATE TRIGGER trg_chats_updated_at AFTER UPDATE ON chats
+WHEN NEW.updated_at = OLD.updated_at
+BEGIN
+    UPDATE chats SET updated_at = CURRENT_TIMESTAMP WHERE id = OLD.id;
+END;
+
+-- 메시지가 들어오면 대화 목록 정렬 시각을 올린다
+CREATE TRIGGER trg_messages_touch_chat AFTER INSERT ON messages
+BEGIN
+    UPDATE chats SET updated_at = CURRENT_TIMESTAMP WHERE id = NEW.chat_id;
+END;
 ```
 
 ## API ↔ 테이블 매핑
@@ -752,7 +859,7 @@ API와 각 API가 쓰는 테이블·처리 순서는 `api_specification.md`에 �
 | POST /api/organizations | organizations INSERT, users(organization_id, position) UPDATE, projects INSERT (회사 프로젝트), project_members INSERT |
 | POST /api/organizations/me/join-requests/{id}/accept, POST /api/me/join-requests/{id}/accept | organization_join_requests UPDATE, users UPDATE, project_members INSERT (회사 프로젝트) |
 | DELETE /api/organizations/me/members/{user_id}, POST /api/organizations/me/leave | users(organization_id) UPDATE, project_members DELETE, notifications DELETE |
-| POST /api/projects | projects INSERT, project_members INSERT (PM + 멤버) |
+| POST /api/projects | projects INSERT, project_members INSERT (PM + 멤버), chats INSERT (멤버마다 프로젝트 대화) |
 | POST /api/projects/{id}/tasks · posts · documents | 대상 INSERT, notifications INSERT (멤버 전원) |
 | DELETE /api/tasks/{id} · posts/{id} · documents/{id} | 대상 DELETE, notifications DELETE (`target_type`, `target_id`) |
 | POST /api/auth/refresh | refresh_tokens UPDATE (폐기) + INSERT (새 토큰) |
