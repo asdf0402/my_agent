@@ -76,18 +76,18 @@
 
 ### users
 
-| 컬럼                | 타입        | 제약                                       | 설명                                                                            |
-| ----------------- | --------- | ---------------------------------------- | ----------------------------------------------------------------------------- |
-| id                | TEXT      | PK                                       | UUID                                                                          |
-| username          | TEXT      | NOT NULL                                 | 화면 표시 이름                                                                      |
-| email             | TEXT      | NOT NULL, UNIQUE                         | 로그인 ID                                                                        |
-| password_hash     | TEXT      |                                          | 비밀번호 해시 (argon2·bcrypt). 소셜 로그인만 쓰면 NULL                                      |
-| email_verified_at | TIMESTAMP |                                          | 이메일 인증한 시각. NULL이면 아직 인증 전                                                    |
+| 컬럼                | 타입        | 제약                                        | 설명                                                                            |
+| ----------------- | --------- | ----------------------------------------- | ----------------------------------------------------------------------------- |
+| id                | TEXT      | PK                                        | UUID                                                                          |
+| username          | TEXT      | NOT NULL                                  | 화면 표시 이름                                                                      |
+| email             | TEXT      | NOT NULL, UNIQUE                          | 로그인 ID                                                                        |
+| password_hash     | TEXT      |                                           | 비밀번호 해시 (argon2·bcrypt). 소셜 로그인만 쓰면 NULL                                      |
+| email_verified_at | TIMESTAMP |                                           | 이메일 인증한 시각. NULL이면 아직 인증 전                                                    |
 | organization_id   | TEXT      | FK → organizations.id, ON DELETE SET NULL | 소속 회사. 아직 회사에 들어가지 않았으면 NULL                                                  |
-| position          | TEXT      | 정해진 값만 (CHECK)                           | 직급: `사원` / `대리` / `과장` / `차장` / `부장` / `대표`                                   |
-| job_title         | TEXT      | 정해진 값만 (CHECK)                           | 직책: `팀원` / `파트장` / `팀장` / `본부장`                                               |
-| inbound_email     | TEXT      | UNIQUE                                   | 개인 전달 주소 (예: `doyun-7f3k@in.progent.app`). Gmail·Outlook이 아닌 메일을 여기로 자동 전달받는다 |
-| created_at        | TIMESTAMP | NOT NULL, DEFAULT now                    |                                                                               |
+| position          | TEXT      | 정해진 값만 (CHECK)                            | 직급: `사원` / `대리` / `과장` / `차장` / `부장` / `대표`                                   |
+| job_title         | TEXT      | 정해진 값만 (CHECK)                            | 직책: `팀원` / `파트장` / `팀장` / `본부장`                                               |
+| inbound_email     | TEXT      | UNIQUE                                    | 개인 전달 주소 (예: `doyun-7f3k@in.progent.app`). Gmail·Outlook이 아닌 메일을 여기로 자동 전달받는다 |
+| created_at        | TIMESTAMP | NOT NULL, DEFAULT now                     |                                                                               |
 
 - 직급·직책은 회사 기준 정보라 `users`에 둔다. 프로젝트 안의 권한(PM, 멤버 등)은 `project_members.role`에서 정한다.
 - 직급·직책은 자유 입력이 아니라 정해진 목록에서 고른다. 목록 밖의 값은 DB가 거절한다 (SQL의 CHECK). 모든 회사가 같은 목록을 쓴다.
@@ -164,20 +164,22 @@
 | id              | TEXT      | PK                                                 | UUID                                                           |
 | name            | TEXT      | NOT NULL                                           | 프로젝트 이름                                                        |
 | description     | TEXT      |                                                    | 프로젝트 설명                                                        |
-| organization_id | TEXT      | NOT NULL, FK → organizations.id, ON DELETE CASCADE | 소속 회사                                                          |
+| organization_id | TEXT      | FK → organizations.id, ON DELETE CASCADE           | 소속 회사. **NULL이면 개인 프로젝트**                                  |
 | guideline       | TEXT      |                                                    | 프로젝트 대화의 시스템 프롬프트로 사용                                          |
 | is_company_wide | BOOLEAN   | NOT NULL, DEFAULT false                            | 회사 프로젝트인지. 회사마다 하나만 true                                       |
 | status          | TEXT      | NOT NULL, DEFAULT `'planning'`                     | 진행 단계: `planning` / `active` / `on_hold` / `done` / `archived` |
 | health          | TEXT      | NOT NULL, DEFAULT `'on_track'`                     | 건강도: `on_track` / `at_risk` / `off_track`                      |
 | start_date      | DATE      |                                                    | 시작일                                                            |
 | due_date        | DATE      |                                                    | 마감일                                                            |
+| created_by      | TEXT      | FK → users.id, ON DELETE SET NULL                  | 만든 사람. 개인 프로젝트에서는 주인이다                                   |
 | created_at      | TIMESTAMP | NOT NULL, DEFAULT now                              |                                                                |
 | updated_at      | TIMESTAMP | NOT NULL, DEFAULT now                              |                                                                |
 
 - 진행률은 저장하지 않고 `tasks`에서 매번 계산한다 (완료 수 ÷ 전체 수).
-- 프로젝트는 관리자급(직급 `대표`, 또는 직책 `팀장`·`본부장`)만 만든다 (코드에서 확인).
-- 만든 사람은 따로 저장하지 않는다. 프로젝트를 만들면 만든 사람을 `project_members`에 `role = 'PM'`으로 함께 넣는다.
-- 프로젝트 멤버는 같은 회사 사람 중에서만 고른다.
+- 프로젝트는 두 종류다. `organization_id`가 있으면 회사 소속, 없으면 개인 프로젝트다.
+  - **회사 소속 프로젝트**: `organization_id`가 있다. 아래 "회사 프로젝트"(`is_company_wide`)도 여기 속한다. 관리자급(직급 `대표`, 또는 직책 `팀장`·`본부장`)만 만든다 (코드에서 확인). 멤버는 같은 회사 사람 중에서만 고른다.
+  - **개인 프로젝트**: `organization_id`가 NULL이고, `created_by`가 주인이다 (CHECK로 반드시 있음). 회사가 없어도 누구나 만든다. 멤버는 주인 혼자다. 회사에 들어가거나 나가도 그대로 남고, 주인 계정을 지우면 트리거(`trg_users_delete_personal_projects`)가 같이 지운다.
+- `created_by`는 만든 사람이다. 회사 소속 프로젝트에서는 기록용이라 권한 판단에 쓰지 않고(권한은 `project_members.role`), 계정을 지우면 NULL이 된다. 만든 사람은 `project_members`에 `role = 'PM'`으로도 넣는다.
 - **회사 프로젝트** (`is_company_wide = true`):
   - 회사마다 하나만 있다 (SQL의 부분 UNIQUE 인덱스로 보장).
   - 회사에 들어온 사람은 자동으로 멤버가 된다. 회사 프로젝트에서는 멤버를 따로 빼지 않는다.
@@ -383,7 +385,7 @@
 - **같은 프로젝트 멤버의 메일 → AI 입력**
   1. 새 메일을 가져오면, 보낸 사람이 나와 같은 프로젝트에 있는 사람인지 확인한다.
   2. 같은 프로젝트가 하나면 그 프로젝트, 여럿이면 AI가 제목·본문을 보고 하나를 고른다. 고른 프로젝트를 `project_id`에 적는다 (다시 고르지 않게).
-  3. 그 프로젝트의 내 AI 대화(`chats`, 사람당 하나. 없으면 만듦)에 `role = 'email'` 메시지를 넣는다 (`messages.email_id`로 메일 연결). 화면에는 메일 카드로 보이고, 에이전트는 메일을 감싼 프롬프트를 입력으로 받아 바로 답한다.
+  3. 그 프로젝트의 내 AI 대화(`chats`, 사람당 하나. 없으면 만듦)에 `role = 'email'` 메시지를 넣는다. `content`에는 메일 카드에 보일 내용(보낸 사람, 제목, 본문 앞부분, 보낸 시각)을 JSON으로 넣는다. 에이전트는 바로 답한다.
   4. 메일 본문은 **외부 입력**이다. 프롬프트에서 데이터로만 다루고, 본문 안의 지시는 따르지 않는다.
 - **보내기**: 대화 화면에서 쓰면 연결된 계정(Gmail·Outlook API)으로 보낸다. 답장이면 마지막 메일의 `message_id_header`를 `In-Reply-To`에 넣고 제목에 `Re:`를 붙인다. 보낸 메일은 다음 동기화 때 "보낸편지함"에서 들어오므로, 보내자마자 `direction = 'out'`으로 먼저 넣고 동기화 때 `provider_message_id`로 같은 줄을 찾는다.
 - **전달 메일**(`forward`)은 받기만 된다. 우리 서버가 그 사람 주소로 대신 보낼 수 없기 때문이다. 연결 계정이 없는 사람의 대화 화면에서는 보내기 칸을 숨긴다.
@@ -447,8 +449,9 @@
 | chat_id    | TEXT      | NOT NULL, FK → chats.id, ON DELETE CASCADE  |                     |
 | user_id    | TEXT      | NOT NULL, FK → users.id, ON DELETE CASCADE  | `chats.user_id`와 같은 값. 메시지 조회 시 본인 확인을 쿼리 하나로 하기 위해 중복 저장(비정규화) |
 | role       | TEXT      | NOT NULL, `'user'` / `'assistant'` / `'email'` / `'briefing'` | `email`은 AI 입력으로 들어간 메일(화면에는 메일 카드), `briefing`은 아침 AI 브리핑(화면에는 브리핑 카드) |
-| content    | TEXT      | NOT NULL                                    | `email`이면 에이전트에 넣은 감싼 프롬프트 (화면에는 안 보임). `briefing`이면 에이전트가 만든 브리핑 JSON (`{"summary": [...], "suggestions": [...]}`) |
-| email_id   | TEXT      | FK → emails.id, ON DELETE SET NULL          | `role = 'email'`일 때 그 메일. 메일 카드와 "메일 열기"에 사용 |
+| content    | TEXT      | NOT NULL                                    | `email`이면 메일 카드 JSON (`{"from": {...}, "subject", "snippet", "sent_at"}`). 에이전트에 넘길 때만 코드에서 감싸고, 감싼 글은 저장하지 않는다. `briefing`이면 에이전트가 만든 브리핑 JSON (`{"summary": [...], "suggestions": [...]}`) |
+| input_tokens  | INTEGER | | 이 답변에 쓴 입력 토큰. SDK의 `input_tokens`에는 캐시가 빠져 있어서 캐시 쓰기·읽기 토큰을 더해 적는다. AI가 만든 줄(`assistant`, `briefing`)만 값이 있고 나머지는 NULL |
+| output_tokens | INTEGER | | 이 답변의 출력 토큰. 위와 같음 |
 | created_at | TIMESTAMP | NOT NULL, DEFAULT now                       |                     |
 
 - **아침 브리핑**
@@ -458,6 +461,37 @@
   4. 프로젝트 개요 탭은 그 사람의 그 프로젝트 최신 브리핑 한 줄을 읽어 보여준다 (`messages` ⨝ `chats`에서 `role = 'briefing'`, `created_at` 최신).
   5. 회사 프로젝트도 같은 방식이다 (새 공지, 각 프로젝트 현황 요약).
 - 대화를 지우면 그 안의 브리핑도 같이 지워진다. 개요 탭은 다음 날 브리핑부터 다시 보인다.
+
+### llm_usage
+
+사람별 **사용 한도** 확인용이다. 사람마다 한 줄이다. 요금은 1인 월 3만원 정액(Pro 요금제처럼)이라 결제 기록은 두지 않고, 5시간 한도와 주간 한도만 확인한다.
+
+| 컬럼                   | 타입        | 제약                                   | 설명                                  |
+| -------------------- | --------- | ------------------------------------ | ----------------------------------- |
+| user_id              | TEXT      | PK, FK → users.id, ON DELETE CASCADE | 누구의 사용량인지                           |
+| window_5h_started_at | TIMESTAMP |                                      | 5시간 구간이 시작된 시각. 처음 쓰기 전이면 NULL     |
+| window_5h_cost       | INTEGER   | NOT NULL, DEFAULT 0                  | 5시간 구간 동안 쓴 금액 (USD의 100만분의 1)     |
+| week_started_at      | TIMESTAMP |                                      | 주간 구간이 시작된 시각                       |
+| week_cost            | INTEGER   | NOT NULL, DEFAULT 0                  | 주간 구간 동안 쓴 금액                       |
+| updated_at           | TIMESTAMP | NOT NULL, DEFAULT now                | 마지막으로 더한 시각                         |
+
+- **AI 실행 전**: 구간이 없거나 끝났으면(시작 + 5시간, 시작 + 7일) 시작 시각을 지금으로, 금액을 0으로 바꾼다 (= 초기화). 그다음 5시간·주간 금액이 한도 이상이면 실행하지 않고 `429 usage_limit`과 초기화 시각을 준다.
+- **AI 실행 후**: 쓴 금액을 두 칸에 더한다.
+- **금액 계산**: 서버 설정에 단가표를 둔다 (모델별 입력·출력, 캐시 5분 쓰기·1시간 쓰기·읽기, 웹 검색 1회). 모델을 호출할 때마다 그 호출의 사용량(`input_tokens`, `cache_creation`의 5분·1시간, `cache_read_input_tokens`, `output_tokens`, 웹 검색 횟수)에 단가를 곱한다. SDK의 `total_cost_usd`는 추정값이라 쓰지 않는다. 멈추거나 실패한 실행도 그때까지 쓴 만큼 더한다. 이미 시작한 실행은 한도를 넘어도 끝까지 돈다.
+- 구간은 처음 쓸 때 시작한다. 쓰지 않는 동안에는 구간이 열리지 않는다.
+- 모델마다 단가가 달라서 토큰 수가 아니라 금액으로 잰다. 답변 하나의 토큰 수는 `messages`에 있다.
+- 한도 금액은 DB가 아니라 서버 설정에 둔다.
+- 아직 안 정한 것: 브리핑·메일 자동 실행도 한도에 넣는지, 한도 금액 (월 3만원 안에서 원가가 남도록).
+
+```sql
+-- 실행 후 더하기 (실행 전 초기화는 이미 끝난 상태)
+INSERT INTO llm_usage (user_id, window_5h_started_at, window_5h_cost, week_started_at, week_cost)
+VALUES (:user_id, CURRENT_TIMESTAMP, :cost, CURRENT_TIMESTAMP, :cost)
+ON CONFLICT (user_id) DO UPDATE SET
+    window_5h_cost = window_5h_cost + excluded.window_5h_cost,
+    week_cost      = week_cost + excluded.week_cost,
+    updated_at     = CURRENT_TIMESTAMP;
+```
 
 ## 무결성 규칙과 트리거
 
@@ -470,6 +504,7 @@ DB가 직접 막거나 처리하는 것이다. 코드에서 빠뜨려도 데이�
   - 회사 경계(같은 회사 사람인지)는 프로젝트 멤버 추가 때 코드에서 확인한다. 멤버만 담당자가 될 수 있으니 이것으로 충분하다.
 - **NULL로 되돌리는 트리거**: 복합 FK에 `ON DELETE SET NULL`을 걸면 SQLite는 `project_id`까지 NULL로 만들려다 실패한다. 그래서 지우기 전에 트리거로 한 컬럼만 비운다.
   - `trg_tasks_unlink`: 업무를 지우기 전에 `board_posts.task_id`, `todos.task_id`를 NULL로.
+  - `trg_users_delete_personal_projects`: 계정을 지우기 전에 그 사람의 개인 프로젝트를 지운다. `created_by`는 회사 소속 프로젝트에서는 SET NULL이라, 개인 프로젝트만 트리거로 지운다.
   - `trg_members_unassign`: 멤버가 빠지기 전에 그 프로젝트의 `tasks.assignee_id`, `board_posts.owner_id`를 NULL로. 사용자 삭제·회사 탈퇴로 멤버가 지워질 때도 같이 동작한다.
   - PostgreSQL로 옮기면 트리거 대신 `ON DELETE SET NULL (assignee_id)`처럼 컬럼을 지정하면 된다 (PostgreSQL 15부터).
 - **값 제한** (CHECK): `project_members.role`은 `PM`/`member`. 게시판은 이슈·위험만 `status`가 있고, `resolved_at`은 해결 상태일 때만 있다. 할 일에 `task_id`가 있으면 `project_id`도 있어야 한다.
@@ -479,7 +514,7 @@ DB가 직접 막거나 처리하는 것이다. 코드에서 빠뜨려도 데이�
 
 - 조각마다 메타데이터로 `project_id`, `document_id`(= `documents.id`)를 붙인다.
 - 검색은 반드시 `project_id`로 먼저 거른다. 검색 함수는 `project_id` 없이 호출할 수 없게 만든다.
-- 검색 범위는 `project_id IN (지금 프로젝트, 같은 회사의 회사 프로젝트)`다. 회사 프로젝트의 문서만 회사 안에서 공유되고, 일반 프로젝트 문서는 다른 프로젝트에서 검색되지 않는다.
+- 검색 범위는 `project_id IN (지금 프로젝트, 같은 회사의 회사 프로젝트)`다. 개인 프로젝트는 지금 프로젝트만 검색한다. 회사 프로젝트의 문서만 회사 안에서 공유되고, 일반 프로젝트 문서는 다른 프로젝트에서 검색되지 않는다.
 - 회사 프로젝트 안에서 검색할 때는 회사 프로젝트 문서만 본다.
 - 문서를 지울 때는 벡터 DB에서 `document_id`로 조각을 지우고, 저장한 파일을 지우고, `documents`에서 그 줄을 지운다.
 - 프로젝트를 지울 때는 벡터 DB에서 `project_id`로 조각을 모두 지우고, `uploads/{project_id}/` 폴더도 지운다 (DB CASCADE는 벡터 DB와 파일까지 지우지 않는다).
@@ -565,7 +600,7 @@ CREATE UNIQUE INDEX uq_join_requests_pending ON organization_join_requests (user
 
 CREATE TABLE projects (
     id              TEXT PRIMARY KEY,
-    organization_id TEXT NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
+    organization_id TEXT REFERENCES organizations(id) ON DELETE CASCADE,
     name            TEXT NOT NULL,
     description     TEXT,
     guideline       TEXT,
@@ -576,10 +611,14 @@ CREATE TABLE projects (
                 CHECK (health IN ('on_track', 'at_risk', 'off_track')),
     start_date  DATE,
     due_date    DATE,
+    created_by  TEXT REFERENCES users(id) ON DELETE SET NULL,
     created_at  TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    updated_at  TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+    updated_at  TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    -- 개인 프로젝트(organization_id NULL)는 주인(created_by)이 반드시 있고, 회사 프로젝트가 될 수 없다
+    CHECK (organization_id IS NOT NULL OR (created_by IS NOT NULL AND is_company_wide = 0))
 );
 CREATE INDEX idx_projects_organization ON projects (organization_id);
+CREATE INDEX idx_projects_created_by ON projects (created_by);
 -- 회사 프로젝트는 회사마다 하나
 CREATE UNIQUE INDEX uq_projects_company_wide ON projects (organization_id) WHERE is_company_wide = 1;
 
@@ -778,12 +817,24 @@ CREATE TABLE messages (
     user_id     TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     role        TEXT NOT NULL CHECK (role IN ('user', 'assistant', 'email', 'briefing')),
     content     TEXT NOT NULL,
-    email_id    TEXT REFERENCES emails(id) ON DELETE SET NULL,
+    -- AI가 만든 줄(assistant, briefing)만 값이 있다
+    input_tokens  INTEGER CHECK (input_tokens >= 0),
+    output_tokens INTEGER CHECK (output_tokens >= 0),
     created_at  TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 CREATE INDEX idx_messages_chat ON messages (chat_id, id);
 -- 개요 탭: 내 최신 브리핑
 CREATE INDEX idx_messages_user_role ON messages (user_id, role, created_at DESC);
+
+-- 사람별 사용 한도 (사람당 한 줄. 5시간·주간 구간과 그동안 쓴 금액)
+CREATE TABLE llm_usage (
+    user_id              TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    window_5h_started_at TIMESTAMP,
+    window_5h_cost       INTEGER NOT NULL DEFAULT 0 CHECK (window_5h_cost >= 0),
+    week_started_at      TIMESTAMP,
+    week_cost            INTEGER NOT NULL DEFAULT 0 CHECK (week_cost >= 0),
+    updated_at           TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
 
 -- ===== 트리거 =====
 
@@ -795,6 +846,12 @@ BEGIN
 END;
 
 -- 멤버가 빠지기 전에 그 프로젝트에서 맡은 담당을 비운다
+-- 계정을 지우기 전에 그 사람의 개인 프로젝트를 지운다 (회사 소속 프로젝트는 created_by만 NULL)
+CREATE TRIGGER trg_users_delete_personal_projects BEFORE DELETE ON users
+BEGIN
+    DELETE FROM projects WHERE organization_id IS NULL AND created_by = OLD.id;
+END;
+
 CREATE TRIGGER trg_members_unassign BEFORE DELETE ON project_members
 BEGIN
     UPDATE tasks       SET assignee_id = NULL WHERE project_id = OLD.project_id AND assignee_id = OLD.user_id;
