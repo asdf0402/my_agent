@@ -1,123 +1,132 @@
 from langgraph.graph import StateGraph, END, START, MessagesState
 from langchain_openai import ChatOpenAI
-from langgraph.checkpoint.memory import InMemorySaver
+from langgraph.checkpoint.postgres import PostgresSaver
 from langgraph.store.memory import InMemoryStore
 from langchain_core.runnables import RunnableConfig
 from langchain_core.messages import SystemMessage, HumanMessage
-from langchain_tavily import TavilySearch
 from langchain_anthropic import ChatAnthropic
+from langgraph.prebuilt import ToolNode, tools_condition
 
-import sdk
+from data.postgresql.db_conn import checkpoint_pool
+from . import sdk
+from .tools import my_tools, server_tools
 
 #llm 
 fable = ChatAnthropic(
     model="claude-fable-5-2",
+    thinking={"type": "adaptive"},
+    effort="medium",
     # reasoning_effort=,
     # max_tokens=,
     # timeout=,
     # max_retries=,
     # base_url="...",
     # Refer to API reference for full list of parameters
-)
+).bind_tools(my_tools + server_tools)
 
 opus = ChatAnthropic(
     model="claude-opus-5-5",
-    # reasoning_effort=,
+    thinking={"type": "adaptive"},
+    effort="medium",
     # max_tokens=,
     # timeout=,
     # max_retries=,
     # base_url="...",
     # Refer to API reference for full list of parameters
-)
+).bind_tools(my_tools + server_tools)
 
 sonnet = ChatAnthropic(
     model="claude-sonnet-5-5",
-    # reasoning_effort=,
+    thinking={"type": "adaptive"},
+    effort="medium",
     # max_tokens=,
     # timeout=,
     # max_retries=,
     # base_url="...",
     # Refer to API reference for full list of parameters
-)
+).bind_tools(my_tools + server_tools)
 
 haiku = ChatAnthropic(
     model="claude-haiku-5-5",
-    # reasoning_effort=,
+    thinking={"type": "adaptive"},
+    effort="medium"
     # max_tokens=,
     # timeout=,
     # max_retries=,
     # base_url="...",
     # Refer to API reference for full list of parameters
-)
+).bind_tools(my_tools + server_tools)
 
 
 #define state
 class MyState(MessagesState):
     status: str     #new | existing | old
+    title: str
     mode: str   # auto | haiku | sonnet | opus | fable
-    user_question: str
-    project_form: dict
-    plan: str   # only use complex
-    next_agent: str
+    user_message: str
+    is_project: bool
+    llm: str
     answer: str
 
-#node_preprocessing: decision where to go
+#preprocessing
 def node_preprocessing(state: MyState):
     current_mode = state["mode"]
     current_status = state["status"]
-    user_message = state["user_message"][-1].content
+    is_project = state["is_project"]
+    current_title = state.get("title", "")
+    user_message = state["user_message"]
 
     if current_mode == "auto": 
-        next_agent = sdk.router()
+        llm = sdk.router()
     else:
-        next_agent = current_mode
+        llm = current_mode
 
-    if current_status == "new":
-        project_prompt
-        user_message = 
+    if current_title == "":
+        title = sdk.make_title(user_message)
+
+    if current_status == "new" and is_project:
+        user_message += "get_current_project툴 호출하기"
 
 
-#routing fucntion
-def router(state: MyState):
-    return state["next_agent"]
+    return {"title": title, "user_message": user_message, "llm": llm}
 
-#single agnet
-def node_single_agent(state: MyState):
-    user_question = state["user_question"]
-    project_form = state.get("project_form", {})
-    
-    system_message = f"""
-    # 역할
-    너는 간단한 질문에 대한 대답을 하는 에이전트야. 길게 생각할 필요 없어.
-    프로젝트에 대한 설명(없으면 무시): {project_form}
-    """
+#agent
+def node_agent(state: MyState):
+    llm = state["llm"]
+    if llm == "haiku": 
+        llm = haiku
+    elif llm == "sonnet": 
+        llm = sonnet
+    elif llm == "opus": 
+        llm = opus
+    elif llm == "fable":
+        llm = fable
 
-    human_message = f"{user_question}"
-
-    ai_message = gpt_luna.invoke([SystemMessage(system_message), HumanMessage(human_message)])
+    system_message = ""
+    human_message = state["messages"] + state["user_message"]
+    ai_message = llm.invoke([SystemMessage(system_message), HumanMessage(human_message)])
 
     return {"messages": ai_message, "answer": ai_message.content}
 
-#complex
-def node_planning(state: MyState):
-    pass
+#ToolNode
+tools = ToolNode(my_tools)
 
-
-#buil agent
+#-----------------build agent------------------#
 builder = StateGraph(MyState)
 
-builder.add_node("node_router", node_router)
-builder.add_node("node_single_agent", node_single_agent)
-builder.add_node("node_planning", node_planning)
+builder.add_node("node_preprocessing", node_preprocessing)
+builder.add_node("node_agent", node_agent)
+builder.add_node("tools", tools)
 
-builder.add_edge(START, "node_router")
-builder.add_conditional_edges("node_router", router, {"simple": "node_single_agent", "complex": "node_planning"})
-builder.add_edge("node_single_agent", END)
-builder.add_edge("node_planning", END)
+builder.add_edge(START, "node_preprocessing")
+builder.add_edge("node_preprocessing", "node_agent")
+builder.add_conditional_edges("node_agent", tools_condition)
+builder.add_edge("tools", "node_agent") 
+
 
 #short time memory
-checkpointer = InMemorySaver()
-graph = builder.compile(checkpointer=checkpointer)
+checkpointer = PostgresSaver(checkpoint_pool)
+agent = builder.compile(checkpointer=checkpointer)
 
 #long time memory
 store = InMemoryStore()

@@ -11,8 +11,8 @@ from langgraph.prebuilt import ToolNode, tools_condition
 from langchain_core.tools import tool
 
 
-#no1. deep search
-
+#no1. web search
+web_search = {"type": "web_search_20260318", "name": "web_search", "max_uses": 5}
 
 
 #no2. get project information
@@ -50,10 +50,13 @@ def search_docs(user_message):
     "프로젝트 rag 안에서 사용자 요청에 대해 알맞는 문서 찾기"
     pass
 
+#no8. deep research
+@tool
+async def deep_research(topic: str, context: str = "") -> str:
+    """여러 출처를 비교해야 하는 깊은 조사가 필요할 때 쓴다. 시장·기술 동향, 경쟁사 비교, 근거 있는 보고서 등.
+    간단한 사실 하나는 이 툴 대신 web_search를 쓴다.
+    context에는 조사에 필요한 프로젝트 배경을 짧게 넣는다."""
+    pass
 
-tool_node = ToolNode([tavily_tool, 
-                      get_current_project, 
-                      update_project, 
-                      make_docs, 
-                      modify_docs, 
-                      search_docs])
+my_tools = [get_current_project, update_project, coding, make_docs, modify_docs, search_docs]
+server_tools = [{"type": "web_search_20260318", "name": "web_search", "max_uses": 5}]
