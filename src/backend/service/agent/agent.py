@@ -9,12 +9,6 @@ from langchain_anthropic import ChatAnthropic
 
 import sdk
 
-from dotenv import load_dotenv
-import json
-
-#환경변수 로드
-load_dotenv()
-
 #llm 
 fable = ChatAnthropic(
     model="claude-fable-5-2",
