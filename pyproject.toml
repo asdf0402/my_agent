@@ -10,5 +10,6 @@ dependencies = [
     "langchain-openai>=1.8.0",
     "langchain-tavily>=0.2.18",
     "langgraph>=1.2.22",
+    "psycopg[binary,pool]>=3.3.10",
     "python-dotenv>=1.2.4",
 ]

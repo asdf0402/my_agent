@@ -11,8 +11,9 @@ from langgraph.prebuilt import ToolNode, tools_condition
 from langchain_core.tools import tool
 
 
-#no1. web search
-tavily_tool = TavilySearch(max_results=3)
+#no1. deep search
+
+
 
 #no2. get project information
 @tool
@@ -23,7 +24,7 @@ def get_current_project(user_id, project_id):
 #no3. update project
 @tool 
 def update_project(user_id, project_id):
-    "현재 프로젝트에 대한 상태를 변경한다."
+    "현재 프로젝트에 대한 정보를 요청하면 이 도구를 이용해 변경한다."
     pass
 
 #no4. prompt for code
