@@ -9,3 +9,10 @@ class project_form(BaseModel):
     project_name: str
     project_description: str
     project_guideline: str
+
+class agent_input(BaseModel):
+    plan: bool
+    mode: str
+    code: bool
+    search: bool
+    user_message: str

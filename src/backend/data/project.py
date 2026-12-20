@@ -53,20 +53,96 @@ def get_project_chats_messages(project_id, user_id, db):
     ).fetchall()
     return [dict(row) for row in rows]
 
-# post("/project/{project_id}/chat") & post("/project/{project_id}/{chat_id}/message")
-def get_project(db, user_id, project_id) -> dict | None:
+def get_project_information(db, user_id, project_id) -> dict:
+    """프로젝트 정보를 테이블당 키 하나로 묶어 dict로 반환한다.
+    권한 검사는 하지 않는다."""
     row = db.execute(
         """
-        SELECT id AS project_id,
-               name AS project_name,
-               description AS project_description,
-               guideline AS project_guideline
-        FROM projects
-        WHERE id = ? AND user_id = ?
+        -- projects: 프로젝트 기본 정보 + 회사 이름
+        SELECT json_build_object(
+                   'name', p.name, 'organization_id', p.organization_id,
+                   'description', p.description, 'guideline', p.guideline,
+                   'status', p.status, 'health', p.health,
+                   'start_date', p.start_date, 'due_date', p.due_date,
+                   'is_company_wide', p.is_company_wide,
+                   'organization_name', o.name
+               ) AS project_information,
+               -- project_members: 내 역할 + 멤버 목록
+               json_build_object(
+                   'my_role', me.role,
+                   'members', COALESCE((
+                       SELECT json_agg(json_build_object(
+                                  'username', u.username, 'role', pm.role,
+                                  'team', u.team, 'position', u.position)
+                              ORDER BY pm.role, u.username)
+                       FROM project_members pm
+                       JOIN users u ON u.id = pm.user_id
+                       WHERE pm.project_id = p.id
+                   ), '[]')
+               ) AS project_members,
+               -- tasks: 완료된 업무 개수 + 완료되지 않은 업무 목록
+               json_build_object(
+                   'done_count', (SELECT count(*) FROM tasks t
+                                  WHERE t.project_id = p.id AND t.status = 'done'),
+                   'open_tasks', COALESCE((
+                       SELECT json_agg(json_build_object(
+                                  'title', t.title, 'status', t.status, 'priority', t.priority,
+                                  'assignee', u.username, 'due_date', t.due_date, 'criteria', t.criteria)
+                              ORDER BY t.due_date NULLS LAST, t.created_at)
+                       FROM tasks t
+                       LEFT JOIN users u ON u.id = t.assignee_id
+                       WHERE t.project_id = p.id AND t.status <> 'done'
+                   ), '[]')
+               ) AS project_tasks,
+               -- board_posts: 해결되지 않은 이슈·위험 + 고정글
+               COALESCE((
+                   SELECT json_agg(json_build_object(
+                              'category', b.category, 'title', b.title, 'status', b.status,
+                              'priority', b.priority, 'owner', u.username, 'due_date', b.due_date)
+                          ORDER BY b.is_pinned DESC, b.created_at DESC)
+                   FROM board_posts b
+                   LEFT JOIN users u ON u.id = b.owner_id
+                   WHERE b.project_id = p.id
+                     AND ((b.category IN ('issue', 'risk') AND b.status <> 'resolved') OR b.is_pinned)
+               ), '[]') AS project_posts,
+               -- documents: RAG 색인이 끝난 문서 목록
+               COALESCE((
+                   SELECT json_agg(json_build_object('title', d.title, 'file_type', d.file_type)
+                          ORDER BY d.created_at DESC)
+                   FROM documents d
+                   WHERE d.project_id = p.id AND d.status = 'indexed'
+               ), '[]') AS project_documents
+        FROM projects p
+        LEFT JOIN project_members me ON me.project_id = p.id AND me.user_id = %s
+        LEFT JOIN organizations o ON o.id = p.organization_id
+        WHERE p.id = %s
         """,
+        (user_id, project_id),
+    ).fetchone()
+    return row
+
+
+#service/auth
+def get_project_organization(db, project_id) -> dict | None:
+    """프로젝트가 없으면 None, 있으면 {"organization_id": ...}"""
+    return db.execute(
+        "SELECT organization_id FROM projects WHERE id = %s", (project_id,)
+    ).fetchone()
+
+#service/auth
+def get_user_organization(db, user_id) -> dict | None:
+    """유저가 없으면 None, 있으면 {"organization_id": ...}"""
+    return db.execute(
+        "SELECT organization_id FROM users WHERE id = %s", (user_id,)
+    ).fetchone()
+
+#service/auth
+def is_project_member(db, project_id, user_id) -> bool:
+    row = db.execute(
+        "SELECT 1 FROM project_members WHERE project_id = %s AND user_id = %s",
         (project_id, user_id),
     ).fetchone()
-    return dict(row) if row else None
+    return row is not None
 
 # post("/project/{project_id}/{chat_id}/message")
 def chat_in_project(db, user_id, project_id, chat_id) -> bool:

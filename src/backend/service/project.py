@@ -1,6 +1,8 @@
 from fastapi import HTTPException
 
-from .agent import graph, checkpointer
+from .agent import agent, checkpointer
+from .auth import check_project_access
+from .context import get_context
 import data
 import sqlite3
 
@@ -54,20 +56,21 @@ def get_project_chats_messages(project_id, user_id, db):
     return data.get_project_chats_messages(project_id, user_id, db)
 
 # post("/project/{project_id}/chat")
-def make_project_chats(db, user_id, project_id, user_message):
-    # 내 프로젝트인지 확인하면서 가이드라인을 가져옴 (LLM 호출 전)
-    project = data.get_project(db, user_id, project_id)
-    if project is None:
-        raise HTTPException(status_code=404, detail="Project not found")
+def first_project_chats(db, user_id, project_id, agent_input):
+    # LLM 호출 전 권한 검사
+    denied = check_project_access(db, user_id, project_id)
+    if denied:
+        raise HTTPException(status_code=403, detail=denied)
 
+    my_ctx = get_context(db, user_id, project_id)
     chat_id = str(uuid.uuid4())
+    text = agent_input.user_message
+    mode = agent_input.mode
     config = {"configurable": {"thread_id": chat_id}}
-    text = user_message.user_message
-    project_prompt = make_project_prompt(project)
-
-    end_state = graph.invoke(
-        {"messages": text, "project_prompt": project},  # MyState.project_form (dict)
+    end_state = agent.invoke(
+        {"messages": text , "status": "new", "is_project": True, "mode": mode}, 
         config=config,
+        context=my_ctx
     )
     return end_state["answer"]
 
@@ -84,7 +87,7 @@ def project_agent_answer(project_id, chat_id, user_message, user_id, db):
 
     text = user_message.user_message
     config = {"configurable": {"thread_id": chat_id}}
-    end_state = graph.invoke({"messages": text, "project_form": project}, config=config)
+    end_state = agent.invoke({"messages": text, "project_form": project}, config=config)
     ai_message = end_state["answer"]
 
     # 질문·답변 저장 + chats.updated_at 갱신 (일반 대화와 같은 함수 재사용)
@@ -99,14 +102,3 @@ def delete_project(db, user_id, project_id):
     # DB의 CASCADE는 LangGraph 대화 상태까지 지우지 않으므로 대화마다 따로 삭제
     for chat_id in chat_ids:
         checkpointer.delete_thread(chat_id)
-
-def make_project_prompt(user_id, project):
-    prompt = f"""
-        # 역할 
-        너는 현업에서 프로젝트를 돕기 위한 에이전트야. 프로젝트에 대한 여러 정보를 주면 너는 잘 이해하고 내가 묻는 질문에 대답하거나
-        방향성에 대해 많이 얘기 해줘. 그리고 나는 {#유저에 대한 정보}야. 항상 내 관점에서 바라보면서 대답해줘. 
-
-        #프로젝트 정보
-        project_name = {project}
-        project_organization = {project}
-

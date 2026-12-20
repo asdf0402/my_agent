@@ -7,9 +7,18 @@ from langchain_core.messages import SystemMessage, HumanMessage
 from langchain_anthropic import ChatAnthropic
 from langgraph.prebuilt import ToolNode, tools_condition
 
+if __name__ == "__main__":
+    import sys
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+    import sdk
+    from tools import my_tools, server_tools
+else:
+    from . import sdk
+    from .tools import my_tools, server_tools
+
 from data.postgresql.db_conn import checkpoint_pool
-from . import sdk
-from .tools import my_tools, server_tools
+from service.context import Ctx
 
 #llm 
 fable = ChatAnthropic(
@@ -74,25 +83,28 @@ def node_preprocessing(state: MyState):
     current_status = state["status"]
     is_project = state["is_project"]
     current_title = state.get("title", "")
-    user_message = state["user_message"]
+    user_message = state["messages"][-1].content
 
+    #choice model
     if current_mode == "auto": 
         llm = sdk.router()
     else:
         llm = current_mode
 
+    #make title if new
     if current_title == "":
-        title = sdk.make_title(user_message)
+        current_title = sdk.make_title(user_message)
 
+    #get project information at the first conversation
     if current_status == "new" and is_project:
-        user_message += "get_current_project툴 호출하기"
-
-
-    return {"title": title, "user_message": user_message, "llm": llm}
-
+        project_tool_call_prompt = " 그리고 프로젝트 첫 대화이므로 프로젝트 정보가 필요함. get_current_project툴 호출하기"
+        return {"messages": project_tool_call_prompt, "user_message": user_message, "title": current_title, "llm": llm}
+    
+    return {"user_message": user_message, "title": current_title, "llm": llm}
 #agent
 def node_agent(state: MyState):
     llm = state["llm"]
+    
     if llm == "haiku": 
         llm = haiku
     elif llm == "sonnet": 
@@ -103,16 +115,15 @@ def node_agent(state: MyState):
         llm = fable
 
     system_message = ""
-    human_message = state["messages"] + state["user_message"]
-    ai_message = llm.invoke([SystemMessage(system_message), HumanMessage(human_message)])
+    ai_message = llm.invoke([SystemMessage(system_message)]+state["messages"])
 
-    return {"messages": ai_message, "answer": ai_message.content}
+    return {"messages": ai_message, "answer": ai_message.text}
 
 #ToolNode
 tools = ToolNode(my_tools)
 
 #-----------------build agent------------------#
-builder = StateGraph(MyState)
+builder = StateGraph(MyState, context_schema=Ctx)
 
 builder.add_node("node_preprocessing", node_preprocessing)
 builder.add_node("node_agent", node_agent)
@@ -130,3 +141,20 @@ agent = builder.compile(checkpointer=checkpointer)
 
 #long time memory
 store = InMemoryStore()
+
+
+#agent test
+if __name__ == "__main__":
+    import uuid
+
+    test_state = {
+        "messages": "안녕, 너 뭐 할 수 있어?",
+        "status": "new",
+        "is_project": False,  
+        "mode": "haiku",      
+    }
+    test_config = {"configurable": {"thread_id": str(uuid.uuid4())}}
+
+    end_state = agent.invoke(test_state, config=test_config)
+    print(end_state["title"])
+    print(end_state["answer"])

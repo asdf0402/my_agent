@@ -1,31 +1,39 @@
-from langgraph.graph import StateGraph, END, START, MessagesState
-from langchain_openai import ChatOpenAI
-from langgraph.checkpoint.memory import InMemorySaver
-from langgraph.store.memory import InMemoryStore
-from langchain_core.runnables import RunnableConfig
-from langchain_core.messages import SystemMessage, HumanMessage
-from langchain_tavily import TavilySearch
-from langchain_anthropic import ChatAnthropic
-
-from langgraph.prebuilt import ToolNode, tools_condition
 from langchain_core.tools import tool
-
-
+from langgraph.prebuilt import ToolRuntime
+import json
+from data.project import get_project_information
+from service.auth import check_project_access
+from service.context import Ctx
 #no1. web search
 web_search = {"type": "web_search_20260318", "name": "web_search", "max_uses": 5}
+
+#no2. 
+web_fetch = {"type": "web_fetch_20260318", "name": "web_fetch",  "max_uses": 3}
 
 
 #no2. get project information
 @tool
-def get_current_project(user_id, project_id): 
-    "현재 프로젝트에 대한 모든 정보를 조회하여 반환한다."
-    pass
+def get_current_project(runtime: ToolRuntime[Ctx]):
+    """현재 프로젝트의 최신 정보(설명, 가이드라인, 상태, 기간, 멤버, 진행 중인 업무, 열린 이슈, 문서 목록)를 조회한다.
+    프로젝트 대화를 처음 시작할 때 한 번만 호출한다. 이후 변경 사항은 따로 전달되므로 다시 호출하지 않는다."""
+
+    db = runtime.context.db
+    user_id = runtime.context.user_id
+    project_id = runtime.context.project_id
+
+    denied = check_project_access(db, user_id, project_id)
+    if denied:
+        return denied
+
+    project_information = get_project_information(db, user_id, project_id)
+
+    return json.dumps(project_information, ensure_ascii=False)
 
 #no3. update project
-@tool 
-def update_project(user_id, project_id):
+@tool(extra)
+def update_project(changes, runtime: ToolRuntime):
     "현재 프로젝트에 대한 정보를 요청하면 이 도구를 이용해 변경한다."
-    pass
+    
 
 #no4. prompt for code
 def coding():
