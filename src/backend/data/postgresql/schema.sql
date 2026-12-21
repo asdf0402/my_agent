@@ -25,33 +25,52 @@ CREATE TABLE organizations (
     updated_at  TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
-CREATE TABLE users (
+-- 사람 한 명(계정). 가입 방법과 상관없는 정보만 둔다. 다른 테이블의 user_id는 모두 여기를 가리킨다.
+-- 가입하면 users나 oauth_users 중 한 곳에 줄이 하나 더 생긴다.
+CREATE TABLE accounts (
     id                UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     username          TEXT NOT NULL,
-    email             TEXT NOT NULL CHECK (email = lower(email)),
-    password_hash     TEXT,
-    email_verified_at TIMESTAMPTZ,
     organization_id   UUID REFERENCES organizations(id) ON DELETE SET NULL,
     -- employee: 일반 직원, leader: 팀장급, owner: 회사 관리자 (회사마다 최소 한 명)
     position          TEXT CHECK (position IN ('employee', 'leader', 'owner')),
     team              TEXT CHECK (team IN ('development', 'design', 'planning', 'marketing', 'sales',
                                            'hr', 'finance', 'operations', 'support', 'management')),
-    inbound_email     TEXT UNIQUE CHECK (inbound_email = lower(inbound_email)),
+    active_connection_mail_id UUID,   -- 지금 켜 둔 메일 연동. FK는 connection_mails 아래에서 건다
     deactivated_at    TIMESTAMPTZ,
     created_at        TIMESTAMPTZ NOT NULL DEFAULT now(),
     updated_at        TIMESTAMPTZ NOT NULL DEFAULT now(),
     -- 회사가 없으면 직급·팀도 없다 (회사에서 빠질 때 트리거가 비운다)
     CHECK (organization_id IS NOT NULL OR (position IS NULL AND team IS NULL))
 );
--- 이메일은 소문자로 저장하고 소문자 기준으로 중복을 막는다
-CREATE UNIQUE INDEX uq_users_email ON users (lower(email));
-CREATE INDEX idx_users_organization ON users (organization_id);
--- 회사 관리자(owner) 찾기
-CREATE INDEX idx_users_org_position ON users (organization_id, position);
+-- 회사 직원 목록, 회사 관리자(owner) 찾기
+CREATE INDEX idx_accounts_org_position ON accounts (organization_id, position);
+
+-- 이메일·비밀번호로 가입한 사람
+CREATE TABLE users (
+    account_id        UUID PRIMARY KEY REFERENCES accounts(id) ON DELETE CASCADE,
+    email             TEXT NOT NULL UNIQUE CHECK (email = lower(email)),
+    password_hash     TEXT NOT NULL,
+    email_verified_at TIMESTAMPTZ,
+    created_at        TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at        TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- 소셜 로그인으로 가입한 사람. 이메일이 같아도 가입 방법이 다르면 다른 계정이라 email에 UNIQUE를 걸지 않는다
+CREATE TABLE oauth_users (
+    account_id        UUID PRIMARY KEY REFERENCES accounts(id) ON DELETE CASCADE,
+    provider          TEXT NOT NULL CHECK (provider IN ('google', 'microsoft', 'naver')),
+    provider_user_id  TEXT NOT NULL,
+    email             TEXT NOT NULL CHECK (email = lower(email)),
+    email_verified_at TIMESTAMPTZ,
+    created_at        TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at        TIMESTAMPTZ NOT NULL DEFAULT now(),
+    UNIQUE (provider, provider_user_id)
+);
+CREATE INDEX idx_oauth_users_email ON oauth_users (email);
 
 CREATE TABLE refresh_tokens (
     id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    user_id     UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    user_id     UUID NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
     token_hash  TEXT NOT NULL UNIQUE,
     family_id   UUID NOT NULL,
     user_agent  TEXT,
@@ -63,20 +82,9 @@ CREATE TABLE refresh_tokens (
 CREATE INDEX idx_refresh_tokens_user ON refresh_tokens (user_id);
 CREATE INDEX idx_refresh_tokens_family ON refresh_tokens (family_id);
 
-CREATE TABLE user_identities (
-    id               UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    user_id          UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    provider         TEXT NOT NULL CHECK (provider IN ('google', 'microsoft', 'kakao', 'naver')),
-    provider_user_id TEXT NOT NULL,
-    email            TEXT CHECK (email = lower(email)),
-    created_at       TIMESTAMPTZ NOT NULL DEFAULT now(),
-    UNIQUE (provider, provider_user_id),
-    UNIQUE (user_id, provider)
-);
-
 CREATE TABLE auth_tokens (
     id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    user_id     UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    user_id     UUID NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
     purpose     TEXT NOT NULL CHECK (purpose IN ('verify_email', 'reset_password')),
     token_hash  TEXT NOT NULL UNIQUE,
     expires_at  TIMESTAMPTZ NOT NULL,
@@ -88,11 +96,11 @@ CREATE INDEX idx_auth_tokens_user ON auth_tokens (user_id, purpose);
 CREATE TABLE organization_join_requests (
     id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     organization_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
-    user_id         UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    user_id         UUID NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
     kind            TEXT NOT NULL DEFAULT 'request' CHECK (kind IN ('request', 'invite')),
-    invited_by      UUID REFERENCES users(id) ON DELETE SET NULL,
+    invited_by      UUID REFERENCES accounts(id) ON DELETE SET NULL,
     status          TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'accepted', 'rejected')),
-    decided_by      UUID REFERENCES users(id) ON DELETE SET NULL,
+    decided_by      UUID REFERENCES accounts(id) ON DELETE SET NULL,
     created_at      TIMESTAMPTZ NOT NULL DEFAULT now(),
     decided_at      TIMESTAMPTZ,
     -- 처리 시각은 처리됐을 때만, 초대한 사람은 초대일 때만
@@ -121,7 +129,7 @@ CREATE TABLE projects (
                     CHECK (health IN ('on_track', 'at_risk', 'off_track')),
     start_date      DATE,
     due_date        DATE,
-    created_by      UUID REFERENCES users(id) ON DELETE SET NULL,
+    created_by      UUID REFERENCES accounts(id) ON DELETE SET NULL,
     created_at      TIMESTAMPTZ NOT NULL DEFAULT now(),
     updated_at      TIMESTAMPTZ NOT NULL DEFAULT now(),
     -- 개인 프로젝트(organization_id NULL)는 주인(created_by)이 반드시 있고, 회사 프로젝트가 될 수 없다
@@ -135,7 +143,7 @@ CREATE UNIQUE INDEX uq_projects_company_wide ON projects (organization_id) WHERE
 
 CREATE TABLE project_members (
     project_id  UUID NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
-    user_id     UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    user_id     UUID NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
     role        TEXT NOT NULL CHECK (role IN ('PM', 'member')),
     joined_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
     PRIMARY KEY (project_id, user_id)
@@ -153,7 +161,7 @@ CREATE TABLE tasks (
     assignee_id  UUID,
     start_date   DATE,
     due_date     DATE,
-    created_by   UUID REFERENCES users(id) ON DELETE SET NULL,
+    created_by   UUID REFERENCES accounts(id) ON DELETE SET NULL,
     created_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
     updated_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
     completed_at TIMESTAMPTZ,
@@ -182,7 +190,7 @@ CREATE TABLE board_posts (
     due_date    DATE,
     task_id     UUID,
     is_pinned   BOOLEAN NOT NULL DEFAULT false,
-    created_by  UUID REFERENCES users(id) ON DELETE SET NULL,
+    created_by  UUID REFERENCES accounts(id) ON DELETE SET NULL,
     created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
     updated_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
     resolved_at TIMESTAMPTZ,
@@ -201,12 +209,12 @@ CREATE INDEX idx_board_posts_created_by ON board_posts (created_by) WHERE create
 
 CREATE TABLE notifications (
     id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    user_id     UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    user_id     UUID NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
     project_id  UUID NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
     target_type TEXT NOT NULL CHECK (target_type IN ('post', 'task', 'document')),
     target_id   UUID NOT NULL,
     event       TEXT NOT NULL CHECK (event IN ('created', 'assigned', 'updated')),
-    actor_id    UUID REFERENCES users(id) ON DELETE SET NULL,
+    actor_id    UUID REFERENCES accounts(id) ON DELETE SET NULL,
     created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
     -- 받는 사람은 그 프로젝트 멤버만. 멤버에서 빠지면 알림도 지워진다
     FOREIGN KEY (project_id, user_id) REFERENCES project_members (project_id, user_id) ON DELETE CASCADE
@@ -220,7 +228,7 @@ CREATE INDEX idx_notifications_actor ON notifications (actor_id) WHERE actor_id 
 
 CREATE TABLE todos (
     id           UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    user_id      UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    user_id      UUID NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
     project_id   UUID NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
     task_id      UUID,
     content      TEXT NOT NULL,
@@ -251,7 +259,7 @@ CREATE TABLE documents (
     file_size    BIGINT NOT NULL CHECK (file_size > 0),
     storage_path TEXT NOT NULL UNIQUE,
     status       TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'indexed', 'failed')),
-    created_by   UUID REFERENCES users(id) ON DELETE SET NULL,
+    created_by   UUID REFERENCES accounts(id) ON DELETE SET NULL,
     created_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
     updated_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
     UNIQUE (id, project_id)
@@ -281,11 +289,13 @@ CREATE INDEX idx_chunks_embedding ON document_chunks USING hnsw (embedding vecto
 
 -- ===== 메일 =====
 
-CREATE TABLE mail_accounts (
+-- 메일 연동. Gmail·Outlook은 하나씩, 전달 주소(forward)는 여러 개. 켜 두는 것은 accounts.active_connection_mail_id 하나다
+CREATE TABLE connection_mails (
     id                UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    user_id           UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    provider          TEXT NOT NULL CHECK (provider IN ('gmail', 'outlook')),
-    email_address     TEXT NOT NULL CHECK (email_address = lower(email_address)),
+    user_id           UUID NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+    provider          TEXT NOT NULL CHECK (provider IN ('gmail', 'outlook', 'forward')),
+    email_address     TEXT NOT NULL CHECK (email_address = lower(email_address)),   -- forward면 우리가 만든 전달 주소
+    label             TEXT,   -- 전달 주소를 구분하려고 사용자가 붙인 이름
     access_token_enc  TEXT,
     refresh_token_enc TEXT,
     token_expires_at  TIMESTAMPTZ,
@@ -294,18 +304,32 @@ CREATE TABLE mail_accounts (
     last_synced_at    TIMESTAMPTZ,
     created_at        TIMESTAMPTZ NOT NULL DEFAULT now(),
     updated_at        TIMESTAMPTZ NOT NULL DEFAULT now(),
-    UNIQUE (user_id),
-    UNIQUE (email_address),
     UNIQUE (id, user_id),
-    -- 연결을 끊으면(revoked) 토큰을 지운다. 연결 중(active)이면 토큰이 있어야 한다
-    CHECK (status <> 'active' OR (access_token_enc IS NOT NULL AND refresh_token_enc IS NOT NULL))
+    -- 전달 주소는 토큰이 없다. Gmail·Outlook은 연결 중(active)이면 토큰이 있어야 하고, 끊으면(revoked) 지운다
+    CHECK (
+        (provider = 'forward' AND access_token_enc IS NULL AND refresh_token_enc IS NULL
+                              AND token_expires_at IS NULL AND sync_cursor IS NULL)
+        OR
+        (provider <> 'forward' AND (status <> 'active'
+                                    OR (access_token_enc IS NOT NULL AND refresh_token_enc IS NOT NULL)))
+    )
 );
+-- Gmail·Outlook은 사람마다 하나씩
+CREATE UNIQUE INDEX uq_connection_mails_provider ON connection_mails (user_id, provider) WHERE provider <> 'forward';
+-- 전달 주소는 누구 것인지 찾아야 하니 겹치지 않는다. Gmail·Outlook 주소는 여러 계정이 같이 연동할 수 있다
+CREATE UNIQUE INDEX uq_connection_mails_forward ON connection_mails (email_address) WHERE provider = 'forward';
+CREATE INDEX idx_connection_mails_address ON connection_mails (email_address);
+
+-- 켜 둔 연동은 내 것이어야 한다. 연동을 지우면 그 컬럼만 NULL
+ALTER TABLE accounts ADD FOREIGN KEY (active_connection_mail_id, id)
+    REFERENCES connection_mails (id, user_id) ON DELETE SET NULL (active_connection_mail_id);
+CREATE INDEX idx_accounts_active_connection_mail ON accounts (active_connection_mail_id) WHERE active_connection_mail_id IS NOT NULL;
 
 CREATE TABLE emails (
     id                  UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    user_id             UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    user_id             UUID NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
     source              TEXT NOT NULL CHECK (source IN ('gmail', 'outlook', 'forward')),
-    mail_account_id     UUID,
+    connection_mail_id  UUID NOT NULL,
     direction           TEXT NOT NULL CHECK (direction IN ('in', 'out')),
     provider_message_id TEXT,
     message_id_header   TEXT,
@@ -322,17 +346,15 @@ CREATE TABLE emails (
     is_spam             BOOLEAN NOT NULL DEFAULT false,
     project_id          UUID REFERENCES projects(id) ON DELETE SET NULL,
     created_at          TIMESTAMPTZ NOT NULL DEFAULT now(),
-    -- 메일 계정은 그 메일 주인의 것이어야 한다
-    FOREIGN KEY (mail_account_id, user_id) REFERENCES mail_accounts (id, user_id) ON DELETE CASCADE,
-    -- OAuth 메일은 계정이 있고, 전달 메일은 계정 없이 받기만 한다
-    CHECK (
-        (source IN ('gmail', 'outlook') AND mail_account_id IS NOT NULL)
-        OR
-        (source = 'forward' AND mail_account_id IS NULL AND direction = 'in')
-    )
+    -- 연동은 그 메일 주인의 것이어야 한다
+    FOREIGN KEY (connection_mail_id, user_id) REFERENCES connection_mails (id, user_id) ON DELETE CASCADE,
+    -- 전달 메일은 받기만 한다
+    CHECK (source <> 'forward' OR direction = 'in')
 );
-CREATE UNIQUE INDEX uq_emails_provider ON emails (mail_account_id, provider_message_id) WHERE mail_account_id IS NOT NULL;
-CREATE UNIQUE INDEX uq_emails_forward ON emails (user_id, message_id_header) WHERE source = 'forward';
+CREATE UNIQUE INDEX uq_emails_provider ON emails (connection_mail_id, provider_message_id) WHERE source <> 'forward';
+CREATE UNIQUE INDEX uq_emails_forward ON emails (connection_mail_id, message_id_header) WHERE source = 'forward';
+-- 켜 둔 연동의 메일 목록
+CREATE INDEX idx_emails_connection_sent ON emails (connection_mail_id, sent_at DESC);
 CREATE INDEX idx_emails_user_from ON emails (user_id, from_address, sent_at);
 CREATE INDEX idx_emails_user_sent ON emails (user_id, sent_at DESC);
 CREATE INDEX idx_emails_thread ON emails (user_id, thread_key);
@@ -364,7 +386,7 @@ CREATE INDEX idx_email_attachments_document ON email_attachments (document_id) W
 -- chats.id = LangGraph thread_id. 대화가 지워지면(CASCADE 포함) 트리거가 체크포인트도 지운다.
 CREATE TABLE chats (
     id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    user_id     UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    user_id     UUID NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
     project_id  UUID REFERENCES projects(id) ON DELETE CASCADE,
     title       TEXT NOT NULL,
     created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
@@ -381,7 +403,7 @@ CREATE UNIQUE INDEX uq_chats_project ON chats (user_id, project_id) WHERE projec
 CREATE TABLE messages (
     id            BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     chat_id       UUID NOT NULL,
-    user_id       UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    user_id       UUID NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
     role          TEXT NOT NULL CHECK (role IN ('user', 'assistant', 'email', 'briefing', 'ads')),
     content       TEXT NOT NULL,
     -- AI가 만든 줄(assistant, briefing)만 값이 있다
@@ -400,7 +422,7 @@ CREATE INDEX idx_messages_briefing ON messages (chat_id, id DESC) WHERE role = '
 -- 사람별 사용량 (사람당 한 줄). 매일 오전 7시·오후 7시(회사 시간대)에 0부터 다시 센다.
 -- 초기화 작업(cron) 없이, 기록할 때 구간이 바뀌었으면 0에서 시작한다 (아래 add_llm_usage).
 CREATE TABLE llm_usage (
-    user_id           UUID PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    user_id           UUID PRIMARY KEY REFERENCES accounts(id) ON DELETE CASCADE,
     period_started_at TIMESTAMPTZ NOT NULL,   -- 지금 구간의 시작 (07:00 또는 19:00)
     cost              BIGINT NOT NULL DEFAULT 0 CHECK (cost >= 0),
     updated_at        TIMESTAMPTZ NOT NULL DEFAULT now()
@@ -425,8 +447,8 @@ $$ LANGUAGE plpgsql STABLE;
 -- 사용자의 시간대 (회사 시간대, 회사가 없으면 Asia/Seoul)
 CREATE OR REPLACE FUNCTION user_timezone(uid UUID) RETURNS TEXT AS $$
     SELECT COALESCE(o.timezone, 'Asia/Seoul')
-    FROM users u LEFT JOIN organizations o ON o.id = u.organization_id
-    WHERE u.id = uid;
+    FROM accounts a LEFT JOIN organizations o ON o.id = a.organization_id
+    WHERE a.id = uid;
 $$ LANGUAGE sql STABLE;
 
 -- 사용량 더하기. 구간이 바뀌었으면 0에서 다시 시작. 더한 뒤 지금 구간 사용량을 돌려준다.
@@ -452,8 +474,10 @@ $$ LANGUAGE sql STABLE;
 
 -- updated_at 자동 갱신
 CREATE TRIGGER trg_organizations_updated_at BEFORE UPDATE ON organizations FOR EACH ROW EXECUTE FUNCTION set_updated_at();
-CREATE TRIGGER trg_users_updated_at         BEFORE UPDATE ON users         FOR EACH ROW EXECUTE FUNCTION set_updated_at();
-CREATE TRIGGER trg_mail_accounts_updated_at BEFORE UPDATE ON mail_accounts FOR EACH ROW EXECUTE FUNCTION set_updated_at();
+CREATE TRIGGER trg_accounts_updated_at      BEFORE UPDATE ON accounts         FOR EACH ROW EXECUTE FUNCTION set_updated_at();
+CREATE TRIGGER trg_users_updated_at         BEFORE UPDATE ON users            FOR EACH ROW EXECUTE FUNCTION set_updated_at();
+CREATE TRIGGER trg_oauth_users_updated_at   BEFORE UPDATE ON oauth_users      FOR EACH ROW EXECUTE FUNCTION set_updated_at();
+CREATE TRIGGER trg_connection_mails_updated_at BEFORE UPDATE ON connection_mails FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 CREATE TRIGGER trg_projects_updated_at      BEFORE UPDATE ON projects      FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 CREATE TRIGGER trg_tasks_updated_at         BEFORE UPDATE ON tasks         FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 CREATE TRIGGER trg_board_posts_updated_at   BEFORE UPDATE ON board_posts   FOR EACH ROW EXECUTE FUNCTION set_updated_at();
@@ -478,7 +502,7 @@ BEGIN
     RETURN OLD;
 END;
 $$ LANGUAGE plpgsql;
-CREATE TRIGGER trg_users_delete_personal_projects BEFORE DELETE ON users FOR EACH ROW EXECUTE FUNCTION delete_personal_projects();
+CREATE TRIGGER trg_accounts_delete_personal_projects BEFORE DELETE ON accounts FOR EACH ROW EXECUTE FUNCTION delete_personal_projects();
 
 -- 업무·게시글·문서를 지우면 그 대상의 알림도 지운다 (notifications.target_id는 FK가 아니라서)
 CREATE OR REPLACE FUNCTION delete_target_notifications() RETURNS trigger AS $$
@@ -511,7 +535,7 @@ BEGIN
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
-CREATE TRIGGER trg_users_clear_org_fields BEFORE UPDATE OF organization_id ON users
+CREATE TRIGGER trg_accounts_clear_org_fields BEFORE UPDATE OF organization_id ON accounts
     FOR EACH ROW EXECUTE FUNCTION clear_org_fields();
 
 -- 대화가 지워지면 LangGraph 체크포인트도 지운다 (PostgresSaver.setup()이 만든 테이블이 있을 때만)

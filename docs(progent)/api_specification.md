@@ -42,7 +42,7 @@
 
 ### 인가
 
-인증은 "누구인지", 인가는 "이 사람이 이걸 해도 되는지"다. 인증이 끝나면 토큰에서 꺼낸 `user_id`로 인가를 한다 (`username`은 겹칠 수 있어 쓰지 않는다).
+인증은 "누구인지", 인가는 "이 사람이 이걸 해도 되는지"다. 인증이 끝나면 토큰에서 꺼낸 `user_id`(`accounts.id`)로 인가를 한다 (`username`은 겹칠 수 있어 쓰지 않는다).
 
 아래 표의 **권한** 칸은 이렇게 읽는다.
 
@@ -50,14 +50,14 @@
 | ------ | --------------------------------------- |
 | 공개     | 로그인 없이 부를 수 있다                          |
 | 로그인    | 로그인한 사람 누구나                             |
-| 회사원    | 회사에 속한 사람 (`users.organization_id`가 있음) |
-| 회사 관리자 | 직급이 `대표`인 사람                            |
-| 관리자급   | 회사 관리자, 또는 직책이 `팀장`·`본부장`인 사람           |
+| 회사원    | 회사에 속한 사람 (`accounts.organization_id`가 있음) |
+| 회사 관리자 | 직급이 `owner`인 사람                           |
+| 관리자급   | 직급이 `owner`나 `leader`인 사람                  |
 | 멤버     | 그 프로젝트의 `project_members`에 있는 사람        |
 | PM     | 그 프로젝트에서 `role = 'PM'`인 멤버              |
 | 본인     | 그 자원의 주인 (대화, 할 일, 메일 등 개인 자원)          |
 
-- 개인 프로젝트(`organization_id`가 없음)는 만든 사람(`created_by`) 혼자 쓰고, 주인이 PM이다. 대표 예외도 적용되지 않는다.
+- 개인 프로젝트(`organization_id`가 없음)는 만든 사람(`created_by`) 혼자 쓰고, 주인이 PM이다. 회사 관리자 예외도 적용되지 않는다.
 - 회사 프로젝트(`is_company_wide = true`)에서 "PM 권한"은 **회사 관리자**가 가진다. 회사 프로젝트의 `project_members`는 모두 일반 멤버다.
 - 권한이 없을 때, **남의 개인 자원이나 내가 멤버가 아닌 프로젝트**는 있다는 사실도 숨기려고 `404`를 준다. 멤버이지만 권한이 모자라면(예: 멤버가 프로젝트 수정) `403`을 준다.
 
@@ -68,36 +68,28 @@
 | 순서  | 확인                                                                           | 실패하면                    |
 | --- | ---------------------------------------------------------------------------- | ----------------------- |
 | 1   | 그 `project_id`의 프로젝트가 있는가                                                    | `404 project_not_found` |
-| 2   | 회사 소속 프로젝트면 내 회사(`users.organization_id`) 것인가, 개인 프로젝트면 내가 만든 사람(`created_by`)인가 | `404 project_not_found` |
-| 3   | 내가 그 프로젝트 멤버인가 (`project_members`에 `(project_id, user_id)` 줄이 있는가). **멤버가 아니어도 대표면 읽기(GET)만 통과** | `404 project_not_found` (대표가 읽기 말고 다른 API를 부르면 `403 member_only`) |
+| 2   | 회사 소속 프로젝트면 내 회사(`accounts.organization_id`) 것인가, 개인 프로젝트면 내가 만든 사람(`created_by`)인가 | `404 project_not_found` |
+| 3   | 내가 그 프로젝트 멤버인가 (`project_members`에 `(project_id, user_id)` 줄이 있는가). **멤버가 아니어도 회사 관리자면 읽기(GET)만 통과** | `404 project_not_found` (회사 관리자가 읽기 말고 다른 API를 부르면 `403 member_only`) |
 | 4   | 그 API에 필요한 역할이 있는가: **멤버** API는 `PM`·`member` 모두, **PM** API는 `role = 'PM'`만 | `403 pm_only`           |
 
 - 1~3은 같은 `404`를 준다. 남의 프로젝트가 있는지 없는지도 알려주지 않기 위해서다.
-- **대표 예외**: 대표(`position = '대표'`)는 같은 회사의 모든 프로젝트를 **볼 수 있다**. 멤버가 아니면 읽기 API(`GET /api/projects/{id}`, `GET .../todos?date=`, `GET .../posts?cursor=`, 문서 파일 주소 받기·보기)만 통과하고, 만들기·수정·삭제·AI 대화는 `403 member_only`다. 업무를 맡기거나 대화하려면 PM이 대표를 멤버로 추가하면 된다. 대표는 회사 홈의 프로젝트 현황에서 프로젝트를 눌러 들어간다 (사이드바 `GET /api/projects`에는 내가 멤버인 프로젝트만 나온다).
-- 회사 프로젝트(`is_company_wide = true`)의 4번은 `role` 대신 직급이 `대표`인지 본다.
+- **회사 관리자 예외**: 회사 관리자(`position = 'owner'`)는 같은 회사의 모든 프로젝트를 **볼 수 있다**. 멤버가 아니면 읽기 API(`GET /api/projects/{id}`, `GET .../todos?date=`, `GET .../posts?cursor=`, 문서 파일 주소 받기·보기)만 통과하고, 만들기·수정·삭제·AI 대화는 `403 member_only`다. 업무를 맡기거나 대화하려면 PM이 회사 관리자를 멤버로 추가하면 된다. 회사 관리자는 회사 홈의 프로젝트 현황에서 프로젝트를 눌러 들어간다 (사이드바 `GET /api/projects`에는 내가 멤버인 프로젝트만 나온다).
+- 회사 프로젝트(`is_company_wide = true`)의 4번은 `role` 대신 직급이 `owner`인지 본다.
 - 1~4는 쿼리 한 번으로 확인한다.
 
 ```sql
-SELECT p.id, p.is_company_wide, pm.role, u.position
+SELECT p.id, p.is_company_wide, pm.role, a.position
 FROM projects p
-JOIN users u            ON u.id = :user_id
-                       AND (u.organization_id = p.organization_id
-                            OR (p.organization_id IS NULL AND p.created_by = u.id))
-LEFT JOIN project_members pm ON pm.project_id = p.id AND pm.user_id = u.id
+JOIN accounts a         ON a.id = :user_id
+                       AND (a.organization_id = p.organization_id
+                            OR (p.organization_id IS NULL AND p.created_by = a.id))
+LEFT JOIN project_members pm ON pm.project_id = p.id AND pm.user_id = a.id
 WHERE p.id = :project_id;
 -- 줄이 없으면 1·2 실패
--- pm.role이 NULL이면 멤버가 아님: 대표이고 읽기 API면 통과(읽기 전용), 아니면 3 실패
+-- pm.role이 NULL이면 멤버가 아님: 회사 관리자이고 읽기 API면 통과(읽기 전용), 아니면 3 실패
 ```
 
 - FastAPI에서는 의존성 하나로 만들어 모든 프로젝트 API에 붙인다: `Depends(project_member)`, PM 전용은 `Depends(project_pm)`. 확인한 프로젝트와 `role`을 엔드포인트에 넘겨, 엔드포인트 안에서 다시 조회하지 않는다.
-
-#### 경로에 자원 id만 있는 API
-
-`/api/tasks/{task_id}`, `/api/posts/{post_id}`, `/api/todos/{todo_id}`, `/api/documents/{document_id}`는 경로에 `project_id`가 없다.
-
-- 먼저 그 자원을 찾아 `project_id`를 얻고(없으면 `404 {자원}_not_found`), 그 `project_id`로 위 1~4를 똑같이 한다. 3번에서 걸려도 `404 {자원}_not_found`를 준다.
-- 그다음 API마다 정한 추가 조건을 본다 (예: 업무 삭제는 PM이거나 만든 사람, 할 일은 본인). 걸리면 `403`.
-- 대화(`/api/chats/{chat_id}`)와 메일처럼 개인 자원은 `user_id = 나`인지만 본다. 아니면 `404`.
 
 ### 목록과 페이지
 
@@ -118,13 +110,13 @@ WHERE p.id = :project_id;
 | --- | --- | --- |
 | `400 Bad Request` | 규칙에 맞지 않는 요청 | `company_project_cannot_be_deleted`, `last_admin` |
 | `401 Unauthorized` | 로그인이 안 됐거나 토큰 만료 | `not_authenticated`, `token_expired`, `invalid_credentials` |
-| `403 Forbidden` | 멤버이지만 권한이 모자람 | `pm_only`, `member_only`, `admin_only`, `manager_only`, `email_not_verified` |
+| `403 Forbidden` | 멤버이지만 권한이 모자람 | `pm_only`, `member_only`, `admin_only`, `manager_only`, `email_not_verified`, `account_deactivated` |
 | `404 Not Found` | 없거나, 내가 볼 수 없는 자원 | `project_not_found`, `chat_not_found` |
 | `409 Conflict` | 이미 있는 것과 부딪힘 | `email_taken`, `already_in_organization`, `request_pending`, `mail_send_not_available` |
 | `413 Payload Too Large` | 파일이 너무 큼 | `file_too_large` |
 | `415 Unsupported Media Type` | 허용하지 않는 파일 형식 | `file_type_not_allowed` |
 | `422 Unprocessable Entity` | 본문 형식이 틀림 (필드 누락·타입 불일치) | FastAPI 기본 응답 |
-| `429 Too Many Requests` | 너무 자주 요청 (로그인·메일 발송 등), AI 사용 한도 초과 | `rate_limited`, `usage_limit` (5시간·주간 한도. `resets_at`에 초기화 시각) |
+| `429 Too Many Requests` | 너무 자주 요청 (로그인·메일 발송 등), AI 사용 한도 초과 | `rate_limited`, `usage_limit` (12시간 한도, 회사 시간대로 07시·19시에 초기화. `resets_at`에 초기화 시각) |
 | `502 Bad Gateway` | Gmail·Outlook·LLM 같은 외부 서비스 오류 | `mail_provider_error`, `llm_error` |
 | `500 Internal Server Error` | 서버 오류 | `internal_error` |
 
@@ -158,8 +150,6 @@ WHERE p.id = :project_id;
 | 회원 탈퇴 | DELETE | /api/me | 로그인 |
 | 로그인된 기기 목록 | GET | /api/me/sessions | 로그인 |
 | 기기 로그아웃 | DELETE | /api/me/sessions/{session_id} | 본인 |
-| 소셜 로그인 연결 목록 | GET | /api/me/identities | 로그인 |
-| 소셜 로그인 연결 끊기 | DELETE | /api/me/identities/{provider} | 본인 |
 
 ### 회사
 
@@ -170,7 +160,7 @@ WHERE p.id = :project_id;
 | 내 회사 조회 | GET | /api/organizations/me | 회사원 |
 | 회사 정보 수정 | PATCH | /api/organizations/me | 회사 관리자 |
 | 회사 삭제 | DELETE | /api/organizations/me | 회사 관리자 |
-| 직원 직급·직책 변경 | PATCH | /api/organizations/me/members/{user_id} | 회사 관리자 |
+| 직원 직급·팀 변경 | PATCH | /api/organizations/me/members/{user_id} | 회사 관리자 |
 | 직원 내보내기 | DELETE | /api/organizations/me/members/{user_id} | 회사 관리자 |
 | 회사 나가기 | POST | /api/organizations/me/leave | 회사원 |
 | 참가 요청 보내기 (내가 회사에) | POST | /api/organizations/{org_id}/join-requests | 로그인 (회사 없음) |
@@ -199,7 +189,7 @@ WHERE p.id = :project_id;
 | 멤버 추가                  | POST   | /api/projects/{project_id}/members           | PM          |
 | 멤버 역할 변경               | PATCH  | /api/projects/{project_id}/members/{user_id} | PM          |
 | 멤버 빼기 / 프로젝트 나가기       | DELETE | /api/projects/{project_id}/members/{user_id} | PM, 본인      |
-| 업무 만들기                 | POST   | /api/projects/{project_id}/tasks             | 멤버          |
+| 업무 만들기                 | POST   | /api/projects/{project_id}/tasks             | 멤버 (회사 프로젝트는 회사 관리자) |
 | 업무 수정                  | PATCH  | /api/tasks/{task_id}                         | 멤버          |
 | 업무 삭제                  | DELETE | /api/tasks/{task_id}                         | PM, 만든 사람   |
 | 할 일 추가                 | POST   | /api/projects/{project_id}/todos             | 멤버          |
@@ -253,11 +243,14 @@ WHERE p.id = :project_id;
 
 | 기능 | Method | Endpoint | 권한 |
 | --- | --- | --- | --- |
-| 메일 설정 상태 | GET | /api/mail/settings | 로그인 |
-| 메일 계정 연결 시작 (OAuth) | GET | /api/mail/oauth/{provider}/start | 로그인 |
-| 메일 계정 연결 콜백 | GET | /api/mail/oauth/{provider}/callback | 공개 (state로 확인) |
-| 메일 계정 연결 끊기 | DELETE | /api/mail/account | 본인 |
-| 전달 주소 새로 만들기 | POST | /api/mail/forwarding/regenerate | 로그인 |
+| 메일 연동 목록 | GET | /api/mail/connections | 로그인 |
+| 켜 둘 연동 바꾸기 | PUT | /api/mail/connections/active | 본인 |
+| 구글·MS 연동 시작 (OAuth) | GET | /api/mail/oauth/{provider}/start | 로그인 |
+| 구글·MS 연동 콜백 | GET | /api/mail/oauth/{provider}/callback | 공개 (state로 확인) |
+| 전달 주소 만들기 | POST | /api/mail/connections/forward | 로그인 |
+| 전달 주소 이름 바꾸기 | PATCH | /api/mail/connections/{connection_id} | 본인 |
+| 전달 주소 새로 바꾸기 | POST | /api/mail/connections/{connection_id}/regenerate | 본인 |
+| 연동 끊기 | DELETE | /api/mail/connections/{connection_id} | 본인 |
 | 오른쪽 이메일 영역 | GET | /api/mail/nav | 회사원 |
 | 사람별 메일 대화 | GET | /api/mail/conversations/{user_id} | 회사원 |
 | 사람별 대화 모두 읽음 | POST | /api/mail/conversations/{user_id}/read | 회사원 |
@@ -266,7 +259,7 @@ WHERE p.id = :project_id;
 | 메일 한 통 조회 | GET | /api/mail/emails/{email_id} | 본인 |
 | 메일 원문(HTML) 보기 | GET | /api/mail/emails/{email_id}/html | 본인 |
 | 메일 표시 바꾸기 (읽음·중요·스팸) | PATCH | /api/mail/emails/{email_id} | 본인 |
-| 메일 보내기 | POST | /api/mail/emails | 로그인 (연결 계정 필요) |
+| 메일 보내기 | POST | /api/mail/emails | 로그인 (Gmail·Outlook 연동을 켜 둔 상태) |
 | 첨부 파일 받기 | GET | /api/mail/attachments/{attachment_id}/file | 본인 |
 | 첨부를 프로젝트 문서로 저장 | POST | /api/mail/attachments/{attachment_id}/save-as-document | 본인 + 그 프로젝트 멤버 |
 
@@ -303,10 +296,11 @@ WHERE p.id = :project_id;
 
 - 사용자 정보는 주지 않는다. 프론트는 토큰을 받은 뒤 `GET /api/me`(4장)로 받는다. 로그인·회원가입·토큰 갱신·새로고침 모두 같은 순서라, 사용자 정보 모양은 `GET /api/me` 한 곳에만 있다.
 
-- 이메일은 소문자로 바꿔 저장한다. 이미 있으면 `409 email_taken`.
+- 한 트랜잭션에서 `accounts`와 `users`에 한 줄씩 넣는다.
+- 이메일은 소문자로 바꿔 저장한다. `users`에 이미 있으면 `409 email_taken`. 같은 이메일로 구글·Microsoft 가입을 한 사람이 있어도 막지 않는다 (가입 방법이 다르면 다른 계정이다).
 - 비밀번호는 8자 이상. argon2(또는 bcrypt)로 해시해서 `users.password_hash`에 저장한다.
 - 가입하면 바로 로그인 상태가 되고(refresh 쿠키 발급), 인증 메일을 보낸다 (`auth_tokens`, `verify_email`, 24시간).
-- **이메일 인증 전에는** 회사 만들기·참가 요청·메일 연결을 막는다 (`403 email_not_verified`). 메일 대화는 `users.email`로 사람을 찾기 때문에, 남의 주소로 가입한 사람이 끼어들지 못하게 하려는 것이다.
+- **이메일 인증 전에는** 회사 만들기·참가 요청·메일 연결을 막는다 (`403 email_not_verified`). 메일 대화는 이메일로 사람을 찾기 때문에, 남의 주소로 가입한 사람이 끼어들지 못하게 하려는 것이다.
 
 ### 로그인
 
@@ -332,7 +326,8 @@ Set-Cookie: refresh_token=...; HttpOnly; Secure; SameSite=Lax; Path=/api/auth; M
 | --- | --- |
 | 성공 | `200` + 위 본문 + refresh 쿠키 |
 | 이메일이 없거나 비밀번호가 틀림 | `401 invalid_credentials` |
-| 소셜 로그인만 쓰는 계정 (비밀번호 없음) | `401 invalid_credentials` (같은 응답) |
+| 소셜 로그인으로만 가입한 이메일 (`users`에 없음) | `401 invalid_credentials` (같은 응답) |
+| 비밀번호는 맞지만 탈퇴한 계정 (`deactivated_at`이 있음) | `403 account_deactivated` |
 | 짧은 시간에 여러 번 실패 | `429 rate_limited` |
 | 필드 누락·형식 틀림 | `422` |
 
@@ -376,7 +371,7 @@ Set-Cookie: refresh_token=...; HttpOnly; Secure; SameSite=Lax; Path=/api/auth; M
 
 **Response** `204`. 프론트는 `GET /api/me`를 다시 불러 인증 상태를 갱신한다.
 
-- 토큰 해시로 `auth_tokens`를 찾아 `purpose = 'verify_email'`, 만료 전, 안 쓴 것인지 확인한다. `used_at`을 채우고 `users.email_verified_at`을 채운다.
+- 토큰 해시로 `auth_tokens`를 찾아 `purpose = 'verify_email'`, 만료 전, 안 쓴 것인지 확인한다. `used_at`을 채우고 그 사람의 `users`(소셜 가입자면 `oauth_users`)의 `email_verified_at`을 채운다.
 - 틀리거나 만료되면 `400 invalid_token`.
 
 ### 비밀번호 찾기·재설정
@@ -387,7 +382,7 @@ Set-Cookie: refresh_token=...; HttpOnly; Secure; SameSite=Lax; Path=/api/auth; M
 { "email": "doyun@acme.co.kr" }
 ```
 
-**Response** `204`. **가입된 이메일이 아니어도 똑같이 `204`**를 준다 (가입 여부를 알려주지 않는다). 가입된 이메일이면 재설정 링크(30분)를 보낸다.
+**Response** `204`. **가입된 이메일이 아니어도 똑같이 `204`**를 준다 (가입 여부를 알려주지 않는다). `users`에 있는 이메일이면 재설정 링크(30분)를 보낸다.
 
 `POST /api/auth/password/reset`
 
@@ -397,7 +392,7 @@ Set-Cookie: refresh_token=...; HttpOnly; Secure; SameSite=Lax; Path=/api/auth; M
 
 **Response** `204`. 비밀번호를 바꾸고 그 사람의 refresh token을 모두 폐기한다 (다른 기기 로그아웃).
 
-> 아이디 찾기는 없다. 아이디가 이메일이기 때문이다. 소셜 로그인만 쓰는 사람이 "어느 서비스로 가입했는지" 잊었을 때는 비밀번호 찾기 메일에 "이 계정은 Google로 로그인해요"라고 적어 보낸다.
+> 아이디 찾기는 없다. 아이디가 이메일이기 때문이다. 소셜 로그인으로만 가입한 사람(`oauth_users`에만 있는 이메일)이 비밀번호 찾기를 하면 재설정 링크 대신 "이 계정은 Google로 로그인해요"라고 적어 보낸다.
 
 ### 비밀번호 변경
 
@@ -407,23 +402,22 @@ Set-Cookie: refresh_token=...; HttpOnly; Secure; SameSite=Lax; Path=/api/auth; M
 { "current_password": "********", "new_password": "********" }
 ```
 
-**Response** `204`. 지금 기기를 뺀 나머지 refresh token을 모두 폐기한다. 소셜 로그인만 쓰던 사람(비밀번호 없음)은 `current_password` 없이 처음 비밀번호를 정할 수 있다.
+**Response** `204`. 지금 기기를 뺀 나머지 refresh token을 모두 폐기한다. 이메일·비밀번호로 가입한 사람만 쓴다. 소셜 로그인으로 가입한 사람은 `400 password_not_supported`.
 
 ### 소셜 로그인
 
-`GET /api/auth/oauth/{provider}/start?mode=login|link`
+`GET /api/auth/oauth/{provider}/start`
 
-- `provider`: `google` / `microsoft` / `kakao` / `naver`
-- `mode=login`: 로그인·가입. `mode=link`: 로그인한 상태에서 내 계정에 연결 (설정 화면).
+- `provider`: `google` / `microsoft` / `naver`. 가입과 로그인을 같이 처리한다.
 - 서버는 `state`(무작위 값, 10분)를 세션·캐시에 저장하고 그 서비스의 동의 화면으로 `302` 이동시킨다.
 
 `GET /api/auth/oauth/{provider}/callback?code=...&state=...`
 
 - `state`를 확인하고, `code`로 그 서비스의 사용자 정보(`sub`, 이메일)를 받는다.
-- `user_identities`에서 `(provider, provider_user_id)`를 찾는다.
-  - 있으면 그 사람으로 로그인.
-  - 없고 `mode=login`이면: 같은 이메일의 계정이 **없을 때만** 새로 가입시킨다 (`users` + `user_identities`, 그 서비스가 인증한 이메일이면 `email_verified_at` 채움). 같은 이메일 계정이 **있으면 자동으로 합치지 않고**, "이미 가입된 이메일이에요. 기존 방법으로 로그인한 뒤 설정에서 연결해 주세요" 화면으로 보낸다.
-  - `mode=link`면 지금 로그인한 사람에게 연결한다.
+- `oauth_users`에서 `(provider, provider_user_id)`를 찾는다.
+  - 있으면 그 계정으로 로그인. 탈퇴한 계정(`deactivated_at`이 있음)이면 로그인시키지 않고 안내 화면으로 보낸다.
+  - 없으면 새로 가입시킨다 (`accounts` + `oauth_users`, 그 서비스가 인증한 이메일이면 `email_verified_at` 채움). **같은 이메일로 다른 방법으로 가입한 계정이 있어도 새 계정을 만든다.** 합치거나 연결하지 않는다.
+  - 그 서비스가 이메일을 주지 않으면 가입시키지 않고 이메일 제공에 동의해 달라고 안내한다.
 - 끝나면 프론트 주소(`/auth/done`)로 `302` 이동시키고 refresh 쿠키를 준다. 프론트는 바로 `/api/auth/refresh`를 불러 access token을 받는다.
 
 ---
@@ -440,31 +434,36 @@ Set-Cookie: refresh_token=...; HttpOnly; Secure; SameSite=Lax; Path=/api/auth; M
   "username": "박도윤",
   "email": "doyun@acme.co.kr",
   "email_verified": true,
-  "has_password": true,
-  "position": "차장",
-  "job_title": "팀장",
+  "login_method": "password",
+  "position": "leader",
+  "team": "marketing",
   "is_org_admin": false,
   "is_manager": true,
   "organization": { "id": "o-1", "name": "에이크미", "company_project_id": "p-0" },
-  "mail": { "method": "oauth", "provider": "gmail", "can_send": true }
+  "mail": { "connection_id": "cm-1", "provider": "gmail", "can_send": true }
 }
 ```
 
 - 앱을 처음 열 때 부른다. `organization`이 `null`이면 "회사 만들기 / 회사 찾기" 화면을 보여준다.
-- `is_org_admin`은 `position = '대표'`.
-- `is_manager`는 관리자급(`대표`, 또는 직책 `팀장`·`본부장`). 프론트는 이 값으로 "새 프로젝트" 버튼과 회사 홈 현황 카드를 보여줄지 정한다.
+- `login_method`: `password`(`users`) / `google` / `microsoft` / `naver`(`oauth_users`). 비밀번호 변경 화면을 보여줄지 정할 때 쓴다.
+- `mail`은 지금 켜 둔 메일 연동이다. 없으면 `null`.
+- `is_org_admin`은 `position = 'owner'`.
+- `is_manager`는 관리자급(직급 `owner`·`leader`). 프론트는 이 값으로 "새 프로젝트" 버튼과 회사 홈 현황 카드를 보여줄지 정한다.
 
 ### 내 정보 수정
 
-`PATCH /api/me` `{ "username": "박도윤" }` → `200` 내 정보. 직급·직책은 여기서 못 바꾼다 (회사 관리자가 바꿈). 이메일 변경은 지금은 지원하지 않는다 (메일 대화가 이메일로 사람을 묶기 때문에 따로 설계가 필요하다).
+`PATCH /api/me` `{ "username": "박도윤" }` → `200` 내 정보. 직급·팀은 여기서 못 바꾼다 (회사 관리자가 바꿈). 이메일 변경은 지금은 지원하지 않는다 (메일 대화가 이메일로 사람을 묶기 때문에 따로 설계가 필요하다).
 
 ### 회원 탈퇴
 
-`DELETE /api/me` `{ "password": "********" }` (소셜 로그인만 쓰면 비밀번호 대신 최근 5분 안에 다시 로그인했는지 확인) → `204`
+`DELETE /api/me` `{ "password": "********" }` (소셜 로그인으로 가입했으면 비밀번호 대신 최근 5분 안에 다시 로그인했는지 확인) → `204`
 
-- 마지막 회사 관리자면 `400 last_admin` (먼저 다른 사람을 대표로 지정하거나 회사를 지워야 한다).
-- `users`를 지우면 내 대화·할 일·메일·토큰은 CASCADE로 지워지고, 내가 쓴 업무·게시글·문서는 `created_by`가 NULL이 되어 남는다.
-- 연결한 메일 계정은 그 서비스에 토큰 폐기 요청을 보낸 뒤 지운다.
+- 마지막 회사 관리자면 `400 last_admin` (먼저 다른 사람을 `owner`로 지정하거나 회사를 지워야 한다).
+- 바로 지우지 않고 `accounts.deactivated_at`을 채운다. **30일이 지나면 예약 작업(17장)이 계정을 완전히 삭제한다.** 그 전까지는 데이터가 그대로 남는다.
+- 삭제되면 내 대화·할 일·메일·개인 프로젝트는 같이 지워지고, 회사 소속 프로젝트에 쓴 업무·게시글·문서는 작성자만 빈 채로(`created_by`가 NULL) 남는다.
+- 내 refresh token을 모두 폐기한다. 이후 로그인과 토큰 갱신은 `403 account_deactivated`로 막는다.
+- 메일 연동은 그 서비스에 토큰 폐기 요청을 보낸 뒤 끊는다 (토큰 삭제, 전달 주소로 오는 메일은 버린다).
+- 30일 동안은 이메일이 남아 있어 같은 방법으로 다시 가입할 수 없다. 삭제된 뒤에는 새 계정으로 가입할 수 있다.
 
 ### 로그인된 기기
 
@@ -479,12 +478,6 @@ Set-Cookie: refresh_token=...; HttpOnly; Secure; SameSite=Lax; Path=/api/auth; M
 - 같은 `family_id`에서 살아 있는 줄 하나가 기기 하나다.
 
 `DELETE /api/me/sessions/{session_id}` → `204`. 그 기기의 `family_id`를 모두 폐기한다.
-
-### 소셜 로그인 연결
-
-`GET /api/me/identities` → `{ "items": [{ "provider": "google", "email": "doyun@gmail.com", "created_at": "..." }] }`
-
-`DELETE /api/me/identities/{provider}` → `204`. 비밀번호가 없고 이게 마지막 연결이면 `400 last_login_method`.
 
 ---
 
@@ -509,7 +502,7 @@ Set-Cookie: refresh_token=...; HttpOnly; Secure; SameSite=Lax; Path=/api/auth; M
 ```
 
 - 이미 회사가 있으면 `409 already_in_organization`. 대기 중인 참가 요청이 있으면 취소한다.
-- 한 트랜잭션에서: `organizations` 추가 → 내 `organization_id` 설정 → 내 직급 `대표` → 회사 프로젝트(`is_company_wide = true`) 추가 → 나를 회사 프로젝트 멤버로 추가 → 내 회사 프로젝트 대화(`chats`) 추가.
+- 한 트랜잭션에서: `organizations` 추가 → 내 `organization_id` 설정 → 내 직급 `owner` → 회사 프로젝트(`is_company_wide = true`) 추가 → 나를 회사 프로젝트 멤버로 추가 → 내 회사 프로젝트 대화(`chats`) 추가.
 
 ### 회사 검색
 
@@ -535,7 +528,7 @@ Set-Cookie: refresh_token=...; HttpOnly; Secure; SameSite=Lax; Path=/api/auth; M
 { "password": "********", "confirm_name": "에이크미" }
 ```
 
-**Response** `204`. 되돌릴 수 없으므로 비밀번호와 회사 이름을 다시 입력받는다. 모든 프로젝트의 벡터 DB 조각·업로드 파일·checkpointer 대화도 같이 지운다. 직원들의 `organization_id`는 NULL이 된다.
+**Response** `204`. 되돌릴 수 없으므로 비밀번호와 회사 이름을 다시 입력받는다. 프로젝트·문서 조각은 CASCADE로, 대화의 체크포인트는 DB 트리거로 같이 지워진다. 업로드 파일만 코드에서 지운다. 직원들의 `organization_id`는 NULL이 된다.
 
 ### 직원
 
@@ -543,7 +536,7 @@ Set-Cookie: refresh_token=...; HttpOnly; Secure; SameSite=Lax; Path=/api/auth; M
 
 ```json
 { "items": [
-  { "id": "u-1", "username": "박도윤", "email": "doyun@acme.co.kr", "position": "차장", "job_title": "팀장", "is_org_admin": false }
+  { "id": "u-1", "username": "박도윤", "email": "doyun@acme.co.kr", "position": "leader", "team": "marketing", "is_org_admin": false }
 ] }
 ```
 
@@ -552,15 +545,15 @@ Set-Cookie: refresh_token=...; HttpOnly; Secure; SameSite=Lax; Path=/api/auth; M
 `PATCH /api/organizations/me/members/{user_id}`
 
 ```json
-{ "position": "부장", "job_title": "본부장" }
+{ "position": "leader", "team": "marketing" }
 ```
 
-- 값은 스키마의 CHECK 목록 안에서만 (`사원`…`대표`, `팀원`…`본부장`). 밖이면 `422`.
-- 마지막 `대표`의 직급을 바꾸면 `400 last_admin`.
+- 값은 스키마의 CHECK 목록 안에서만 (직급 `employee`·`leader`·`owner`, 팀은 `db_schema.md`의 `accounts.team`). 밖이면 `422`.
+- 마지막 `owner`의 직급을 바꾸면 `400 last_admin`.
 
-`DELETE /api/organizations/me/members/{user_id}` → `204`. 내보내기. 한 트랜잭션에서: `organization_id` NULL, 그 회사 모든 프로젝트의 `project_members`·`notifications` 줄 삭제. 그 사람의 AI 대화·할 일·메일은 남는다 (개인 것).
+`DELETE /api/organizations/me/members/{user_id}` → `204`. 내보내기. 한 트랜잭션에서: `organization_id` NULL, 그 회사 모든 프로젝트의 `project_members` 줄 삭제. 그 프로젝트들의 그 사람 AI 대화·할 일·알림은 CASCADE로 같이 지워진다. 일반 대화, 개인 프로젝트, 메일은 남는다.
 
-`POST /api/organizations/me/leave` → `204`. 회사 나가기. 내보내기와 같고, 마지막 대표면 `400 last_admin`.
+`POST /api/organizations/me/leave` → `204`. 회사 나가기. 내보내기와 같고, 마지막 `owner`면 `400 last_admin`.
 
 ### 참가 요청과 초대
 
@@ -584,7 +577,7 @@ Set-Cookie: refresh_token=...; HttpOnly; Secure; SameSite=Lax; Path=/api/auth; M
 
 **Response** `201` `{ "id", "status": "pending", "kind": "invite" }`
 
-- 그 이메일로 **가입한 사람에게만** 초대할 수 있다. 없으면 `404 user_not_found`. (가입 전 사람에게 초대 메일을 보내는 기능은 나중에)
+- 그 이메일로 **가입한 사람에게만** 초대할 수 있다. 없으면 `404 user_not_found`. 같은 이메일의 계정이 여러 개일 때(가입 방법이 다를 때) 누구를 초대할지는 아직 정하지 않았다. (가입 전 사람에게 초대 메일을 보내는 기능은 나중에)
 - 그 사람이 이미 회사가 있으면 `409 already_in_organization`.
 
 `GET /api/organizations/me/join-requests?status=pending&kind=request`
@@ -600,10 +593,10 @@ Set-Cookie: refresh_token=...; HttpOnly; Secure; SameSite=Lax; Path=/api/auth; M
 `POST /api/organizations/me/join-requests/{id}/accept`
 
 ```json
-{ "position": "대리", "job_title": "팀원" }
+{ "position": "employee", "team": "design" }
 ```
 
-**Response** `200`. 한 트랜잭션에서: 요청 `accepted`, `decided_by`·`decided_at` 기록, 그 사람의 `organization_id` 설정, 직급·직책 설정, 회사 프로젝트 멤버로 추가, 그 사람의 회사 프로젝트 대화(`chats`) 추가. 그 사람에게 실시간 이벤트 `join_request.decided`. 그 사이 그 사람이 다른 회사에 들어갔으면 `409 already_in_organization`.
+**Response** `200`. 한 트랜잭션에서: 요청 `accepted`, `decided_by`·`decided_at` 기록, 그 사람의 `organization_id` 설정, 직급·팀 설정, 회사 프로젝트 멤버로 추가, 그 사람의 회사 프로젝트 대화(`chats`) 추가. 그 사람에게 실시간 이벤트 `join_request.decided`. 그 사이 그 사람이 다른 회사에 들어갔으면 `409 already_in_organization`.
 
 `POST /api/organizations/me/join-requests/{id}/reject` → `200`.
 
@@ -611,7 +604,7 @@ Set-Cookie: refresh_token=...; HttpOnly; Secure; SameSite=Lax; Path=/api/auth; M
 
 `DELETE /api/me/join-requests/{id}` → `204`. 내가 보낸 대기 중 요청 취소.
 
-`POST /api/me/join-requests/{id}/accept` → `200`. 받은 초대 수락. 직급·직책은 초대할 때 정하지 않았으면 `사원`·`팀원`으로 시작하고 관리자가 나중에 바꾼다.
+`POST /api/me/join-requests/{id}/accept` → `200`. 받은 초대 수락. 직급은 `employee`, 팀은 빈 값으로 시작하고 관리자가 나중에 바꾼다.
 
 `POST /api/me/join-requests/{id}/reject` → `200`.
 
@@ -642,7 +635,7 @@ Set-Cookie: refresh_token=...; HttpOnly; Secure; SameSite=Lax; Path=/api/auth; M
 - 진행률은 저장하지 않고 `tasks`에서 계산한다 (`done` ÷ 전체).
 - `open_issue_count`: `category IN ('issue','risk')`이고 `status != 'resolved'`인 게시글 수.
 - `is_member`가 `false`인 프로젝트는 현황만 보이고, 눌러도 들어갈 수 없다 (프로젝트 안은 여전히 멤버만 본다).
-- "관리자급" 기준(직책 `팀장`·`본부장` + 직급 `대표`)은 코드 한 곳(`is_manager(user)`)에 둔다. 기준을 바꿔도 이 함수만 고치면 된다.
+- "관리자급" 기준(직급 `owner`·`leader`)은 코드 한 곳(`is_manager(user)`)에 둔다. 기준을 바꿔도 이 함수만 고치면 된다.
 
 ### 관리자 대시보드 (현황 탭)
 
@@ -711,7 +704,7 @@ Set-Cookie: refresh_token=...; HttpOnly; Secure; SameSite=Lax; Path=/api/auth; M
 
 - `personal`: 개인 프로젝트로 만들지. 안 보내면 회사가 없는 사람은 `true`, 회사원은 `false`.
 - **개인 프로젝트** (`personal: true`): 로그인한 사람 누구나 만든다. `created_by` = 나, `organization_id` = NULL. 멤버는 나 혼자라 `member_ids`를 보내면 `400 personal_project_solo`.
-- **회사 소속 프로젝트** (`personal: false`): **관리자급만** 만든다 (대표, 또는 직책이 팀장·본부장). 아니면 `403 manager_only`, 회사가 없으면 `403 not_in_organization`. `organization_id` = 내 회사, `created_by` = 나.
+- **회사 소속 프로젝트** (`personal: false`): **관리자급만** 만든다 (직급 `owner`·`leader`). 아니면 `403 manager_only`, 회사가 없으면 `403 not_in_organization`. `organization_id` = 내 회사, `created_by` = 나.
 - 프론트는 관리자급이 아니면 "새 프로젝트" 창에서 회사 소속 선택지를 숨긴다.
 - `name`만 필수. `status` 기본값 `planning`, `health` 기본값 `on_track`.
 - 만든 사람은 `role = 'PM'`으로, `member_ids`는 `role = 'member'`로 `project_members`에 넣는다. `member_ids`는 같은 회사 사람이어야 한다 (`400 not_same_organization`).
@@ -744,7 +737,7 @@ Set-Cookie: refresh_token=...; HttpOnly; Secure; SameSite=Lax; Path=/api/auth; M
     "updated_at": "..."
   },
   "members": [
-    { "user_id": "u-1", "username": "박도윤", "email": "doyun@acme.co.kr", "position": "차장", "job_title": "팀장", "role": "PM", "joined_at": "..." }
+    { "user_id": "u-1", "username": "박도윤", "email": "doyun@acme.co.kr", "position": "leader", "team": "marketing", "role": "PM", "joined_at": "..." }
   ],
   "tasks": [
     {
@@ -811,7 +804,7 @@ Set-Cookie: refresh_token=...; HttpOnly; Secure; SameSite=Lax; Path=/api/auth; M
       "items": [
         { "id": 811, "role": "user", "content": "SNS 카피 일정이 밀리면 뭐가 영향 받아?", "created_at": "..." },
         { "id": 812, "role": "briefing", "briefing": { "summary": ["..."], "suggestions": ["..."] }, "created_at": "..." },
-        { "id": 813, "role": "email", "email": { "from": { "user_id": "u-3", "name": "김하늘", "job_title": "카피라이터" }, "subject": "SNS 카피 법무 검토 회신 공유드립니다", "snippet": "...", "sent_at": "..." }, "created_at": "..." },
+        { "id": 813, "role": "email", "email": { "from": { "user_id": "u-3", "name": "김하늘", "team": "marketing" }, "subject": "SNS 카피 법무 검토 회신 공유드립니다", "snippet": "...", "sent_at": "..." }, "created_at": "..." },
         { "id": 814, "role": "assistant", "content": "하늘님 메일로 SNS 카피 확정이 풀릴 수 있게 됐어요...", "created_at": "..." }
       ],
       "next_cursor": "811"
@@ -822,7 +815,7 @@ Set-Cookie: refresh_token=...; HttpOnly; Secure; SameSite=Lax; Path=/api/auth; M
 
 **항목별 규칙**
 
-- `project`: `can_edit`은 일반 프로젝트는 `my_role = 'PM'`, 회사 프로젝트는 회사 관리자(대표)일 때 `true`. 멤버가 아닌 대표가 보면 `my_role`은 `null`, `can_edit`은 `false`, `chat`은 `null`(대화 없음), 안 읽음은 모두 0이다. `progress`는 저장하지 않고 `tasks`에서 계산한 값이다.
+- `project`: `can_edit`은 일반 프로젝트는 `my_role = 'PM'`, 회사 프로젝트는 회사 관리자(`owner`)일 때 `true`. 멤버가 아닌 회사 관리자가 보면 `my_role`은 `null`, `can_edit`은 `false`, `chat`은 `null`(대화 없음), 안 읽음은 모두 0이다. `progress`는 저장하지 않고 `tasks`에서 계산한 값이다.
 - `members`: PM이 먼저, 그다음 이름 순. 회사 프로젝트의 구성원 탭도 이 값을 쓴다.
 - `tasks`: 이 프로젝트의 모든 업무. `is_overdue`는 `status != 'done'`이고 `due_date < 오늘`. `linked_posts`는 `board_posts.task_id`로 연결된 이슈·위험이다 (업무 카드의 "블로커" 표시용).
 - `todos`: **내 할 일만**, **오늘(사용자 시간대) 것만** 준다. 다른 날은 `GET /api/projects/{project_id}/todos?date=2026-12-06`으로 받는다 (응답은 같은 `{ "date", "items" }`).
@@ -831,7 +824,7 @@ Set-Cookie: refresh_token=...; HttpOnly; Secure; SameSite=Lax; Path=/api/auth; M
 - `briefing`: 내가 이 프로젝트 대화에서 받은 가장 최근 아침 브리핑. 없으면 `null`. `summary`에는 `<b>`만 허용한다 (서버가 에이전트 출력에서 다른 태그를 지우고 저장).
 - `chat`: 이 프로젝트의 **내 AI 대화**(사람당 하나)와 **최근 메시지 30개**(오래된 순). 메시지 모양은 12장 "메시지 목록"과 같다 (`briefing` 카드, `email` 카드 포함). 위로 올려 더 오래된 메시지를 볼 때만 `GET /api/projects/{project_id}/chat/messages?before={next_cursor}`를 부른다. 보내기도 `POST /api/projects/{project_id}/chat/messages`다 (12장). 더 없으면 `next_cursor`가 `null`.
 - `unread`: 종류별 안 읽은 개수. 어떤 항목이 안 읽음인지는 각 항목의 `is_unread`로 안다 (내 `notifications`에 줄이 있는지).
-- 회사 프로젝트(`is_company_wide = true`)는 `tasks`와 `todos`가 없고, `project`의 `progress`·`start_date`·`due_date`가 `null`이다. 회사 전체 현황은 5장의 `portfolio`를 따로 부른다 (관리자급만).
+- 회사 프로젝트(`is_company_wide = true`)는 `todos`가 없고, `project`의 `progress`·`start_date`·`due_date`가 `null`이다. 회사 전체 현황은 5장의 `portfolio`를 따로 부른다 (관리자급만).
 
 **프론트가 계산하는 것** (서버는 따로 주지 않는다)
 
@@ -863,22 +856,22 @@ Set-Cookie: refresh_token=...; HttpOnly; Secure; SameSite=Lax; Path=/api/auth; M
 `DELETE /api/projects/{project_id}` → `204`
 
 - PM만. 회사 프로젝트는 `400 company_project_cannot_be_deleted`.
-- DB는 CASCADE로 지운다. DB 밖은 코드에서 같이 지운다: 각 대화의 checkpointer `delete_thread`, 벡터 DB의 `project_id` 조각, `uploads/{project_id}/` 폴더.
+- 업무·게시글·문서·문서 조각(`document_chunks`)·대화는 CASCADE로, 대화의 LangGraph 체크포인트는 DB 트리거로 같이 지워진다. 업로드 파일(`uploads/{project_id}/` 폴더)은 DB 밖이라 코드에서 지운다.
 - 메일의 `emails.project_id`는 NULL이 된다 (메일은 개인 것이라 남는다).
 
 ### 멤버
 
 멤버 목록은 프로젝트 전체 조회의 `members`로 받는다. 여기에는 추가·역할 변경·빼기만 있다.
 
-`POST /api/projects/{project_id}/members` `{ "user_ids": ["u-4"], "role": "member" }` → `201`. 추가한 사람마다 프로젝트 대화(`chats`)도 만든다 (이미 있으면 그대로 둔다. 빠졌다가 다시 들어온 경우). 같은 회사 사람만. 회사 프로젝트는 `400` (회사에 들어오면 자동으로 멤버가 된다). 개인 프로젝트는 `400 personal_project_solo`.
+`POST /api/projects/{project_id}/members` `{ "user_ids": ["u-4"], "role": "member" }` → `201`. 추가한 사람마다 프로젝트 대화(`chats`)도 만든다. 같은 회사 사람만. 회사 프로젝트는 `400` (회사에 들어오면 자동으로 멤버가 된다). 개인 프로젝트는 `400 personal_project_solo`.
 
 `PATCH /api/projects/{project_id}/members/{user_id}` `{ "role": "PM" }` → `200`. `role`은 `PM` / `member`. 마지막 PM을 `member`로 바꾸면 `400 last_pm`.
 
 `DELETE /api/projects/{project_id}/members/{user_id}` → `204`
 
 - PM이 빼거나, 본인이 나간다. 마지막 PM은 못 나간다 (`400 last_pm`). 회사 프로젝트에서는 뺄 수 없다.
-- 그 사람의 그 프로젝트 `notifications`를 지운다. 그 사람의 그 프로젝트 AI 대화와 할 일은 남겨 두되 더는 열 수 없다 (다시 들어오면 보인다).
-- 그 사람이 맡은 업무 담당자(`assignee_id`)와 게시글 대응 담당자(`owner_id`)는 DB 트리거가 NULL로 바꾼다.
+- 그 사람의 그 프로젝트 AI 대화·할 일·알림은 CASCADE로 지워진다. 다시 들어와도 돌아오지 않으므로 화면에서 먼저 확인받는다.
+- 그 사람이 맡은 업무 담당자(`assignee_id`)와 게시글 대응 담당자(`owner_id`)는 DB가 NULL로 바꾼다.
 
 ---
 
@@ -908,7 +901,7 @@ Set-Cookie: refresh_token=...; HttpOnly; Secure; SameSite=Lax; Path=/api/auth; M
 **Response** `201`: 업무 한 개 (6장의 `tasks` 항목 모양).
 
 - `title`만 필수. `assignee_id`는 그 프로젝트 멤버여야 한다 (`400 not_a_member`).
-- 회사 프로젝트에서는 업무를 만들 수 없다 (`400`). 탭도 없다.
+- 회사 프로젝트의 업무는 회사 관리자(`owner`)만 만든다 (`403 admin_only`). 담당자는 직원 누구나 될 수 있다.
 - 알림: 만든 사람을 뺀 멤버 전원에게 `created`, 담당자에게 `assigned` (`notifications`). 실시간 이벤트 `notification.created`.
 
 ### 업무 수정·삭제
@@ -921,7 +914,7 @@ Set-Cookie: refresh_token=...; HttpOnly; Secure; SameSite=Lax; Path=/api/auth; M
 - 담당자가 바뀌면 새 담당자에게 `assigned` 알림.
 - `updated_at`은 DB 트리거가 갱신한다.
 
-`DELETE /api/tasks/{task_id}` → `204`. PM이나 만든 사람만. 그 업무를 가리키는 알림을 코드에서 같이 지운다 (`target_type='task'`). 연결된 게시글·할 일의 `task_id`는 NULL이 된다.
+`DELETE /api/tasks/{task_id}` → `204`. PM이나 만든 사람만. 그 업무를 가리키는 알림은 DB 트리거가 지운다. 연결된 게시글·할 일의 `task_id`는 NULL이 된다.
 
 ---
 
@@ -1008,13 +1001,13 @@ Set-Cookie: refresh_token=...; HttpOnly; Secure; SameSite=Lax; Path=/api/auth; M
 
 `PATCH /api/posts/{post_id}`: 보낸 필드만. 작성자나 PM. `status`를 `resolved`로 바꾸면 `resolved_at`을 채우고, 다른 상태로 되돌리면 비운다 (둘이 어긋나면 DB가 거절). 카테고리를 `issue`·`risk`와 다른 것 사이로 바꾸면 `status`도 같이 맞춘다. 이슈의 담당자(`owner_id`)는 상태를 바꿀 수 있다.
 
-`DELETE /api/posts/{post_id}` → `204`. 그 글의 알림을 같이 지운다.
+`DELETE /api/posts/{post_id}` → `204`. 그 글의 알림은 DB 트리거가 지운다.
 
 ---
 
 ## 10. 문서
 
-올린 문서는 저장하고 바로 RAG(벡터 DB)에 넣는다. 회사 프로젝트 문서는 그 회사 모든 프로젝트의 AI가 함께 참고한다.
+올린 문서는 저장하고 바로 RAG에 넣는다. 조각과 벡터는 같은 PostgreSQL의 `document_chunks` 테이블(pgvector)에 저장한다. 회사 프로젝트 문서는 그 회사 모든 프로젝트의 AI가 함께 참고한다.
 
 목록은 프로젝트 전체 조회(6장)의 `documents`로 받는다.
 
@@ -1049,7 +1042,7 @@ Set-Cookie: refresh_token=...; HttpOnly; Secure; SameSite=Lax; Path=/api/auth; M
 
 `PATCH /api/documents/{document_id}` `{ "title": "..." }`.
 
-`DELETE /api/documents/{document_id}` → `204`. 벡터 DB에서 `document_id` 조각 삭제 → 파일 삭제 → `documents` 줄 삭제 → 알림 삭제. 메일 첨부에서 저장한 문서였으면 `email_attachments.document_id`는 NULL이 된다.
+`DELETE /api/documents/{document_id}` → `204`. `documents` 줄을 지우면 조각(`document_chunks`)은 CASCADE로, 알림은 DB 트리거로 같이 지워진다. 저장한 파일은 DB 밖이라 코드에서 지운다. 메일 첨부에서 저장한 문서였으면 `email_attachments.document_id`는 NULL이 된다.
 
 `POST /api/documents/{document_id}/reindex` → `202`. `failed`인 문서를 다시 넣는다.
 
@@ -1144,7 +1137,7 @@ Set-Cookie: refresh_token=...; HttpOnly; Secure; SameSite=Lax; Path=/api/auth; M
 
 **제목 수정** `PATCH /api/chats/{chat_id}` `{ "title": "..." }` → `200`.
 
-**삭제** `DELETE /api/chats/{chat_id}` → `204`. 메시지는 CASCADE로 지워지고, checkpointer `delete_thread(chat_id)`를 따로 부른다.
+**삭제** `DELETE /api/chats/{chat_id}` → `204`. 메시지는 CASCADE로, LangGraph 체크포인트는 DB 트리거로 같이 지워진다.
 
 - `/api/chats/{chat_id}/...`에 프로젝트 대화 id를 넣으면 `404 chat_not_found`다. 프로젝트 대화는 아래 주소만 쓴다.
 
@@ -1171,7 +1164,7 @@ Set-Cookie: refresh_token=...; HttpOnly; Secure; SameSite=Lax; Path=/api/auth; M
 {
   "items": [
     { "id": 40, "role": "briefing", "briefing": { "summary": ["..."], "suggestions": ["..."] }, "created_at": "..." },
-    { "id": 41, "role": "email", "email": { "from": { "user_id": "u-3", "name": "김하늘", "job_title": "카피라이터" }, "subject": "SNS 카피 법무 검토 회신 공유드립니다", "snippet": "팀장님, 법무팀 회신 왔습니다...", "sent_at": "..." }, "created_at": "..." },
+    { "id": 41, "role": "email", "email": { "from": { "user_id": "u-3", "name": "김하늘", "team": "marketing" }, "subject": "SNS 카피 법무 검토 회신 공유드립니다", "snippet": "팀장님, 법무팀 회신 왔습니다...", "sent_at": "..." }, "created_at": "..." },
     { "id": 42, "role": "assistant", "content": "하늘님 메일로 SNS 카피 확정이 풀릴 수 있게 됐어요...", "created_at": "..." }
   ],
   "next_cursor": null
@@ -1245,40 +1238,46 @@ data: {"id": 44, "role": "assistant", "content": "(전체 답)"}
 
 메일은 **개인 메일함**이다. 같은 회사 사람과 주고받은 메일을 사람별 대화로 보여주고, 같은 프로젝트 멤버의 메일은 바로 그 프로젝트 AI 대화에 들어간다.
 
-**이메일은 사람당 하나다.** 로그인 이메일(`users.email`) = 메일을 받는 주소 = 메일 대화에서 그 사람을 찾는 주소다. 받는 방법은 그 주소가 어디 메일이냐에 따라 **둘 중 하나**만 쓴다.
+설정의 이메일 연동에서 **구글(Gmail), Microsoft(Outlook), 전달 주소** 중에 고른다. 로그인 방법과 상관없이 누구나 셋 다 연동할 수 있고, **한 번에 하나만 켠다.** 이메일 화면의 모든 API는 지금 켜 둔 연동(`accounts.active_connection_mail_id`)의 메일만 준다.
 
-| | Gmail·Outlook OAuth | 전달 주소 |
+| | Gmail·Outlook | 전달 주소 |
 | --- | --- | --- |
-| 저장 | `mail_accounts` + `emails` (`source = gmail/outlook`) | `users.inbound_email` + `emails` (`source = forward`) |
+| 개수 | 하나씩 | 여러 개 |
+| 저장 | `connection_mails` + `emails` (`source = gmail/outlook`) | `connection_mails` + `emails` (`source = forward`) |
 | 받기 | 된다 (push 알림 + 주기 확인) | 된다 (메일 수신 서비스 웹훅) |
 | 보내기 | 된다 | **안 된다** |
+| 꺼 둔 동안 온 메일 | 다시 켤 때 가져온다 | 저장만 하고 화면에는 안 보인다 |
 
-### 메일 설정 상태
+### 메일 연동 목록
 
-`GET /api/mail/settings`
+`GET /api/mail/connections`
 
 ```json
 {
-  "email": "doyun@acme.co.kr",
-  "method": "oauth",
-  "account": { "provider": "gmail", "status": "active", "last_synced_at": "..." },
-  "forwarding": {
-    "address": "doyun-7f3k@in.progent.app",
-    "state": "connected",
-    "last_received_at": "...",
-    "verification_emails": []
-  },
-  "can_send": true
+  "active_id": "cm-1",
+  "items": [
+    { "id": "cm-1", "provider": "gmail", "email_address": "doyun@gmail.com", "label": null, "status": "active", "last_synced_at": "...", "can_send": true },
+    { "id": "cm-2", "provider": "outlook", "email_address": "doyun@outlook.com", "label": null, "status": "active", "last_synced_at": "...", "can_send": true },
+    { "id": "cm-3", "provider": "forward", "email_address": "doyun-7f3k@in.progent.app", "label": "회사 메일", "status": "active", "last_synced_at": null, "can_send": false, "verification_emails": [] }
+  ]
 }
 ```
 
-- `method`: `oauth`(Gmail·Outlook 연결됨) / `forwarding`(전달 주소로 받는 중) / `none`(아직 설정 안 함).
-- `account`는 OAuth를 연결했을 때만 있다. `forwarding`은 OAuth를 연결하지 않은 사람에게만 준다.
-- `forwarding.address`는 처음 부를 때 없으면 만든다.
-- `forwarding.state`: `waiting`(아직 한 통도 안 옴) / `connected`.
-- `verification_emails`: 전달 설정 직후 메일 서비스가 보내는 **확인 메일**(전달 주소로 온 메일 중 최근 1시간, 발신자가 Gmail·Naver 등 전달 확인 주소인 것). 화면에 "확인 링크를 눌러 주세요"로 보여준다. 항목: `{ "email_id", "from_address", "subject", "links": ["https://..."], "codes": ["123456"] }`.
+- `active_id`: 지금 켜 둔 연동. 없으면 `null`이고 이메일 화면에는 "이메일을 연동해 주세요"를 보여준다.
+- 연결을 끊은(`revoked`) 것은 목록에서 뺀다.
+- 전달 주소의 `last_synced_at`이 `null`이면 아직 한 통도 안 온 것이다.
+- `verification_emails`(전달 주소만): 전달 설정 직후 메일 서비스가 보내는 **확인 메일**(최근 1시간, 발신자가 Gmail·Naver 등 전달 확인 주소인 것). 화면에 "확인 링크를 눌러 주세요"로 보여준다. 항목: `{ "email_id", "from_address", "subject", "links": ["https://..."], "codes": ["123456"] }`.
 
-### 메일 계정 연결 (OAuth)
+### 켜 둘 연동 바꾸기
+
+`PUT /api/mail/connections/active` `{ "connection_id": "cm-2" }` → `200` 위 목록과 같은 응답
+
+- `accounts.active_connection_mail_id`만 바꾼다. 저장해 둔 토큰을 그대로 쓰므로 다시 로그인하지 않는다.
+- Gmail·Outlook이면 알림을 다시 등록하고, 꺼 둔 동안 온 메일을 `sync_cursor`부터 백그라운드로 가져온다. 전에 켜 둔 Gmail·Outlook은 알림 등록을 해제한다.
+- `status = 'expired'`면 `409 mail_connection_expired` (OAuth 연동을 다시 시작한다). 내 것이 아니거나 없으면 `404 mail_connection_not_found`.
+- 프론트는 이메일 화면을 다시 부른다.
+
+### 구글·MS 연동 (OAuth)
 
 `GET /api/mail/oauth/{provider}/start` (`provider`: `gmail` / `outlook`)
 
@@ -1287,22 +1286,31 @@ data: {"id": 44, "role": "assistant", "content": "(전체 답)"}
 
 `GET /api/mail/oauth/{provider}/callback?code=...&state=...`
 
-1. `state` 확인 → `code`로 토큰 교환 → 그 계정의 메일 주소 확인.
-2. **계정 주소가 `users.email`과 다르면 거절한다.** 저장하지 않고 토큰을 폐기한 뒤 프론트 `/settings/mail?error=mail_address_mismatch`로 보낸다 ("로그인 이메일 doyun@acme.co.kr 계정으로 연결해 주세요"). 같은 사람이 다시 연결하면 토큰만 바꾼다.
-3. `mail_accounts`에 저장 (토큰 암호화).
+1. `state` 확인 → `code`로 토큰 교환 → 그 계정의 메일 주소 확인. 로그인 이메일과 달라도 된다.
+2. `connection_mails`에 저장 (토큰 암호화). 같은 `provider`의 줄이 이미 있고 주소가 같으면 토큰만 바꾼다. 주소가 다르면 저장하지 않고 프론트 `/settings/mail?error=already_connected`로 보낸다 (먼저 연결을 끊어야 한다. 끊어 둔 상태면 이전 줄과 그 메일을 지우고 새로 만든다).
+3. 방금 연동한 것을 켠다 (`active_connection_mail_id`).
 4. 알림 등록: Gmail `users.watch` / Outlook `POST /subscriptions`. 받은 `historyId`나 delta 링크를 `sync_cursor`에 저장.
 5. 최근 30일 메일 가져오기를 백그라운드로 시작.
 6. 프론트 `/settings/mail?connected=gmail`로 `302`.
 
-- Google·Microsoft 동의 화면에서 다른 계정을 고르는 실수를 줄이려고, 시작할 때 `login_hint={users.email}`을 넘긴다.
-- OAuth를 연결하면 전달 주소로 오는 메일은 버린다 (같은 메일이 두 번 들어오지 않게).
+### 전달 주소
 
-`DELETE /api/mail/account?delete_emails=true|false` → `204`
+`POST /api/mail/connections/forward` `{ "label": "회사 메일" }` → `201` 연동 한 개. 주소를 새로 만들고 켠다. 이메일 인증 전이면 `403 email_not_verified`.
 
-- 알림 등록 해제 → 그 서비스에 토큰 폐기 요청 → `status = 'revoked'`, 토큰 삭제.
-- `delete_emails=true`면 그 계정 메일을 지운다 (CASCADE). `false`면 남긴다.
+- 여러 개 만들 수 있다. `label`은 화면에서 구분하려고 붙이는 이름이다.
+- 사용자는 자기 메일 서비스의 자동 전달 설정에 이 주소를 넣는다.
 
-`POST /api/mail/forwarding/regenerate` → `200` `{ "address": "doyun-9x2q@in.progent.app" }`. 주소가 샜을 때 새로 만든다. 이전 주소로 오는 메일은 버린다. 사용자는 메일 서비스의 전달 설정을 새 주소로 바꿔야 한다.
+`PATCH /api/mail/connections/{connection_id}` `{ "label": "..." }` → `200`.
+
+`POST /api/mail/connections/{connection_id}/regenerate` → `200` `{ "email_address": "doyun-9x2q@in.progent.app" }`. 전달 주소만 된다. 주소가 샜을 때 새로 만든다. 이전 주소로 오는 메일은 버린다. 사용자는 메일 서비스의 전달 설정을 새 주소로 바꿔야 한다.
+
+### 연동 끊기
+
+`DELETE /api/mail/connections/{connection_id}?delete_emails=true|false` → `204`
+
+- Gmail·Outlook: 알림 등록 해제 → 그 서비스에 토큰 폐기 요청 → 토큰 삭제. `delete_emails=true`면 줄을 지워 메일도 CASCADE로 지우고, `false`면 `status = 'revoked'`로 남겨 메일을 둔다.
+- 전달 주소: 줄을 지운다. 그 주소로 받은 메일도 CASCADE로 지워지므로 화면에서 먼저 확인받는다.
+- 켜 둔 연동을 끊으면 켜 둔 것이 없는 상태가 된다. 다른 연동을 자동으로 켜지 않는다.
 
 ### 오른쪽 이메일 영역
 
@@ -1316,8 +1324,8 @@ data: {"id": 44, "role": "assistant", "content": "(전체 답)"}
       "name": "런칭 캠페인",
       "is_company_wide": false,
       "members": [
-        { "user_id": "u-1", "username": "박도윤", "job_title": "팀장", "position": "차장", "team": null, "has_unread": false, "is_me": true },
-        { "user_id": "u-3", "username": "김하늘", "job_title": "카피라이터", "position": "대리", "has_unread": true, "is_me": false }
+        { "user_id": "u-1", "username": "박도윤", "position": "leader", "team": "marketing", "has_unread": false, "is_me": true },
+        { "user_id": "u-3", "username": "김하늘", "position": "employee", "team": "marketing", "has_unread": true, "is_me": false }
       ]
     },
     { "project_id": "p-0", "name": "우리 회사", "is_company_wide": true, "members": ["..."] }
@@ -1327,7 +1335,7 @@ data: {"id": 44, "role": "assistant", "content": "(전체 답)"}
 ```
 
 - 그룹: 내가 속한 프로젝트들, 회사 프로젝트는 맨 아래 ("우리 회사"). 멤버는 `project_members`에서. 저장된 값이 아니라 매번 계산한다.
-- `has_unread`: 그 사람이 보낸 내 메일 중 `is_read = false`가 있는지 (`from_address = 그 사람 users.email`).
+- `has_unread`: 그 사람이 보낸 내 메일 중 `is_read = false`가 있는지 (`from_address`가 그 사람 주소). 켜 둔 연동의 메일만 본다.
 - `boxes`: 메일함 개수. `external`은 보낸 사람 주소가 우리 회사 사람이 아닌, 안 읽은 받은 메일. 스팸은 개수에서 다른 메일함과 겹치지 않게 뺀다.
 - 회사가 크면 회사 프로젝트 그룹의 멤버 수가 많다. 회사 그룹은 메일을 주고받은 적 있는 사람만 먼저 주고, 나머지는 검색으로 찾는다.
 
@@ -1337,7 +1345,7 @@ data: {"id": 44, "role": "assistant", "content": "(전체 답)"}
 
 ```json
 {
-  "person": { "user_id": "u-3", "username": "김하늘", "job_title": "카피라이터", "position": "대리", "email": "haneul@acme.co.kr" },
+  "person": { "user_id": "u-3", "username": "김하늘", "position": "employee", "team": "marketing", "email": "haneul@acme.co.kr" },
   "can_send": true,
   "items": [
     {
@@ -1355,7 +1363,8 @@ data: {"id": 44, "role": "assistant", "content": "(전체 답)"}
 }
 ```
 
-- 조건: `emails.user_id = 나` AND ( `from_address = 그 사람 이메일` OR `email_recipients.address = 그 사람 이메일` ), 스팸 제외, `sent_at` 순.
+- 조건: `emails.connection_mail_id = 켜 둔 연동` AND ( `from_address`가 그 사람 주소 OR `email_recipients.address`가 그 사람 주소 ), 스팸 제외, `sent_at` 순.
+- **그 사람 주소**: 인증한 `users.email`, 인증한 `oauth_users.email`, 연동한 `connection_mails.email_address`(전달 주소 제외).
 - 같은 회사 사람이어야 한다 (`404`).
 - `body_text`는 인용문·서명을 잘라낸 본문이다. "원문 보기"는 `GET /api/mail/emails/{id}/html`.
 - 화면은 제목이 바뀔 때만 말풍선 위에 제목을 보여준다 (`Re:` 떼고 비교).
@@ -1418,9 +1427,9 @@ data: {"id": 44, "role": "assistant", "content": "(전체 답)"}
 
 - 받는 사람은 `to_user_id`(같은 회사 사람) 또는 `to_addresses`(직접 입력) 중 하나 이상.
 - **답장**: `reply_to_email_id`를 주면 그 메일의 `Message-ID`를 `In-Reply-To`·`References`에 넣고, 제목은 `Re: {원래 제목}`(이미 `Re:`면 그대로), 같은 스레드(`threadId`/`conversationId`)로 보낸다. `subject`를 주면 새 제목의 새 메일이 된다 (화면의 "새 주제" 버튼).
-- **보낼 계정**: 내 연결 계정(하나뿐)으로 보낸다. 보내는 주소는 항상 로그인 이메일이다.
-  - 연결된 계정이 없으면 `409 mail_send_not_available` ("전달 주소로는 받기만 할 수 있어요. 보내려면 Gmail이나 Outlook을 연결해 주세요").
-  - 토큰이 거절되면 계정을 `expired`로 바꾸고 `409 mail_account_expired`.
+- **보낼 계정**: 켜 둔 연동(Gmail·Outlook)으로 보낸다. 보내는 주소는 그 연동의 주소다.
+  - 켜 둔 연동이 없거나 전달 주소면 `409 mail_send_not_available` ("전달 주소로는 받기만 할 수 있어요. 보내려면 Gmail이나 Outlook으로 바꿔 주세요").
+  - 토큰이 거절되면 연동을 `expired`로 바꾸고 `409 mail_connection_expired`.
 - 서버 처리: 메일 원문(MIME)을 만들어 Gmail `users.messages.send` / Outlook `sendMail`(답장은 `messages/{id}/reply`)로 보낸다 → 응답의 메일 id로 `emails`에 `direction='out'`, `is_read=true`로 넣고 `email_recipients`도 넣는다. 나중에 동기화로 같은 메일이 들어오면 `provider_message_id`가 같아 중복 저장되지 않는다.
 - 첨부를 보낼 때는 `multipart/form-data`로 같은 필드 + `files[]` (메일 한 통 25MB까지).
 - 한 사람이 1분에 20통 넘게 보내면 `429` (계정 정지 방지).
@@ -1461,7 +1470,7 @@ data: {"id": 44, "role": "assistant", "content": "(전체 답)"}
 | `join_request.created` | `{ request_id, kind }` | 관리자: 구성원 탭 참가 요청 갱신 |
 | `join_request.decided` | `{ request_id, status }` | 요청한 사람: 수락이면 `/api/me` 다시 불러 회사 화면으로 |
 | `project.added` / `project.removed` | `{ project_id }` | 사이드바 프로젝트 목록 갱신 |
-| `mail_account.expired` | `{ account_id }` | "Gmail 다시 연결" 안내 |
+| `mail_connection.expired` | `{ connection_id }` | "Gmail 다시 연결" 안내 |
 
 - 서버가 여러 대면 이벤트를 Redis pub/sub 같은 곳으로 나눠 보내야 한다. 처음엔 서버 한 대로 시작해도 된다.
 
@@ -1478,7 +1487,7 @@ data: {"id": 44, "role": "assistant", "content": "(전체 답)"}
 - Google Cloud Pub/Sub의 push 구독이 보낸다. `Authorization: Bearer {Google이 서명한 JWT}`를 확인한다 (발급자·audience 확인).
 - 본문의 `message.data`(base64)를 풀면 `{ "emailAddress": "doyun@acme.co.kr", "historyId": 12345 }`. 메일 내용은 없다.
 - 워커:
-  1. `email_address`로 `mail_accounts`를 찾는다 (만료된 토큰은 갱신).
+  1. `email_address`로 `connection_mails`(`provider = 'gmail'`)를 찾는다 (만료된 토큰은 갱신). 여러 계정이 같은 메일을 연동했을 수 있으므로 켜 둔 연동마다 아래를 한다.
   2. `GET /gmail/v1/users/me/history?startHistoryId={sync_cursor}&historyTypes=messageAdded`로 새 메일 id들을 받는다.
   3. id마다 `GET /gmail/v1/users/me/messages/{id}?format=full` → 저장 (아래 "메일 저장 공통 처리").
   4. `sync_cursor`를 새 `historyId`로 바꾼다. 커서가 너무 오래돼 `404`가 오면 최근 메일을 다시 훑는다.
@@ -1496,9 +1505,9 @@ data: {"id": 44, "role": "assistant", "content": "(전체 답)"}
 `POST /api/webhooks/inbound`
 
 - Mailgun(또는 SES + SNS)이 `*@in.progent.app`로 온 메일을 보낸다. 서비스 서명을 확인한다 (Mailgun: `timestamp`·`token`·`signature`).
-- 받는 주소(`recipient`)로 `users.inbound_email`을 찾는다. 없으면 `200`을 주고 버린다 (다시 보내지 않게).
+- 받는 주소(`recipient`)로 `connection_mails`(`provider = 'forward'`)를 찾는다. 없으면 `200`을 주고 버린다 (다시 보내지 않게).
 - 서비스의 스팸 점수·SPF/DKIM 결과가 나쁘면 `is_spam = true`로 저장한다.
-- 원문 MIME을 풀어 `source='forward'`, `direction='in'`으로 저장한다.
+- 원문 MIME을 풀어 `source='forward'`, `direction='in'`으로 저장한다. 꺼 둔 연동이어도 저장한다.
 
 ### 메일 저장 공통 처리
 
@@ -1506,17 +1515,24 @@ data: {"id": 44, "role": "assistant", "content": "(전체 답)"}
 2. 보낸 메일인지: Gmail은 `SENT` 라벨, Outlook은 보낸편지함, 또는 `From`이 계정 주소면 `direction='out'`.
 3. 본문: HTML은 `body_html_path`에 파일로 저장, 텍스트는 인용문(`>`로 시작하는 줄, "On ... wrote:" 아래)과 서명을 잘라 `body_text`에, 앞 150자를 `snippet`에.
 4. `emails`, `email_recipients`, `email_attachments`(파일은 아직 안 받고 정보만) 저장. 중복이면 건너뛴다.
-5. 받은 메일이고 스팸이 아니면 → 메일 주인에게 실시간 이벤트 `email.received`.
+5. 받은 메일이고 스팸이 아니면 → 메일 주인에게 실시간 이벤트 `email.received`. 꺼 둔 연동으로 온 메일이면 여기서 끝낸다 (이벤트도 보내지 않는다).
 6. **같은 프로젝트 멤버의 메일이면 AI에 넣는다** (받은 메일만, 처음 가져오는 30일치는 넣지 않음):
    1. 보낸 사람 주소로 같은 회사 사람을 찾고, 나와 함께 속한 프로젝트를 SQL로 찾는다.
 
       ```sql
-      SELECT pm_me.project_id
-      FROM users s
-      JOIN project_members pm_s  ON pm_s.user_id = s.id
+      WITH sender AS (   -- 이 주소를 쓰는 계정. 가입 방법이 달라 여러 개일 수 있다
+          SELECT account_id FROM users       WHERE email = :from_address AND email_verified_at IS NOT NULL
+          UNION
+          SELECT account_id FROM oauth_users WHERE email = :from_address AND email_verified_at IS NOT NULL
+          UNION
+          SELECT user_id FROM connection_mails WHERE email_address = :from_address AND provider <> 'forward'
+      )
+      SELECT DISTINCT pm_me.project_id
+      FROM sender s
+      JOIN accounts a ON a.id = s.account_id AND a.organization_id = :owner_org_id
+      JOIN project_members pm_s  ON pm_s.user_id = a.id
       JOIN project_members pm_me ON pm_me.project_id = pm_s.project_id AND pm_me.user_id = :owner_id
-      JOIN projects p ON p.id = pm_me.project_id AND p.is_company_wide = 0
-      WHERE s.email = :from_address AND s.organization_id = :owner_org_id
+      JOIN projects p ON p.id = pm_me.project_id AND NOT p.is_company_wide
       ```
 
    2. 0개면 끝. 1개면 그 프로젝트. 여러 개면 내가 가장 최근에 대화한 프로젝트를 고른다 (나중에 AI 선택으로 바꿀 수 있다). `emails.project_id`에 적는다.
@@ -1538,6 +1554,7 @@ API는 아니지만 서버가 돌려야 하는 작업이다.
 | 메일 보충 동기화 | 5분마다 | 알림이 빠졌을 때를 대비해 `sync_cursor`부터 확인 |
 | 첨부·HTML 정리 | 매주 | 지워진 메일의 저장 파일 삭제 |
 | 토큰 정리 | 매일 | 만료·폐기된 지 오래된 `refresh_tokens`, `auth_tokens` 삭제 |
+| 탈퇴 계정 삭제 | 매일 | `deactivated_at`이 30일 지난 `accounts` 삭제. 나머지는 DB가 같이 지우고, 개인 프로젝트의 업로드 파일과 메일의 HTML·첨부 파일은 코드에서 지운다 (4장) |
 | 문서 색인 | 큐 | 올린 문서 조각내기·임베딩 (10장) |
 
 ---
